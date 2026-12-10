@@ -9,6 +9,7 @@ import {
 import { TopBar } from "@/components/TopBar";
 import { WalletTab } from "@/components/tabs/WalletTab";
 import { EscrowTab } from "@/components/tabs/EscrowTab";
+import type { FystackWallet, WalletBalance } from "@/lib/fystack-wallets";
 import { ComingSoonTab } from "@/components/tabs/ComingSoonTab";
 
 const TABS = [
@@ -19,7 +20,6 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
-type FystackInfo = { address: string; xlm: string; usdc: string | null };
 
 const DEFAULT_TAB: TabId = "wallet";
 
@@ -43,7 +43,10 @@ export default function Home() {
     () => DEFAULT_TAB,
   );
   const [passkeyAddress, setPasskeyAddress] = useState("");
-  const [fystack, setFystack] = useState<FystackInfo | null>(null);
+  const [wallets, setWallets] = useState<FystackWallet[]>([]);
+  const [activeWalletId, setActiveWalletId] = useState("");
+  const [balances, setBalances] = useState<Record<string, WalletBalance>>({});
+  const activeWallet = wallets.find((w) => w.id === activeWalletId);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   function selectTab(id: TabId) {
@@ -67,7 +70,7 @@ export default function Home() {
     <div className="min-h-screen bg-slate-950 text-white">
       <TopBar
         passkeyAddress={passkeyAddress}
-        fystackAddress={fystack?.address ?? ""}
+        fystackAddress={activeWallet?.address ?? ""}
       />
 
       <main className="mx-auto max-w-3xl px-4 pb-24 pt-4">
@@ -114,8 +117,12 @@ export default function Home() {
           <WalletTab
             passkeyAddress={passkeyAddress}
             onPasskeyAddress={setPasskeyAddress}
-            fystack={fystack}
-            onFystack={setFystack}
+            wallets={wallets}
+            onWallets={setWallets}
+            activeWalletId={activeWalletId}
+            onActiveWalletId={setActiveWalletId}
+            balances={balances}
+            onBalances={setBalances}
           />
         </div>
 

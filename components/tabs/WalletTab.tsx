@@ -2,30 +2,60 @@
 
 import { useState } from "react";
 import { passkeyKit } from "@/lib/passkey";
-import { CopyButton } from "../CopyButton";
+import {
+  fetchWalletBalance,
+  FystackLoginRequiredError,
+  loadFystackWallets,
+  type FystackWallet,
+  type WalletBalance,
+} from "@/lib/fystack-wallets";
+import { CopyButton, shortAddress } from "../CopyButton";
 
-type FystackInfo = {
-  address: string;
-  xlm: string;
-  usdc: string | null;
-};
+const ACTIVE_WALLET_KEY = "passpay-active-fystack-wallet";
+
+function readStoredWalletId() {
+  try {
+    return localStorage.getItem(ACTIVE_WALLET_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function storeWalletId(id: string) {
+  try {
+    localStorage.setItem(ACTIVE_WALLET_KEY, id);
+  } catch {
+    // Storage can be unavailable (private mode); not critical.
+  }
+}
 
 export function WalletTab({
   passkeyAddress,
   onPasskeyAddress,
-  fystack,
-  onFystack,
+  wallets,
+  onWallets,
+  activeWalletId,
+  onActiveWalletId,
+  balances,
+  onBalances,
 }: {
   passkeyAddress: string;
   onPasskeyAddress: (address: string) => void;
-  fystack: FystackInfo | null;
-  onFystack: (info: FystackInfo) => void;
+  wallets: FystackWallet[];
+  onWallets: (wallets: FystackWallet[]) => void;
+  activeWalletId: string;
+  onActiveWalletId: (id: string) => void;
+  balances: Record<string, WalletBalance>;
+  onBalances: (balances: Record<string, WalletBalance>) => void;
 }) {
   const [username, setUsername] = useState("");
   const [passkeyStatus, setPasskeyStatus] = useState("");
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [fystackStatus, setFystackStatus] = useState("");
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [fystackBusy, setFystackBusy] = useState(false);
+
+  const activeWallet = wallets.find((w) => w.id === activeWalletId);
 
   async function createWallet() {
     if (!username.trim()) {
@@ -105,33 +135,63 @@ export function WalletTab({
     }
   }
 
-  async function loadFystack() {
+  async function loadWallets() {
+    setFystackBusy(true);
+    setNeedsLogin(false);
+    setFystackStatus("Loading your Fystack wallets...");
+
     try {
-      setFystackBusy(true);
-      setFystackStatus("Fetching Fystack wallet...");
+      const list = await loadFystackWallets();
+      onWallets(list);
 
-      const response = await fetch("/api/fystack-balance", {
-        cache: "no-store",
-      });
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Could not fetch balance.");
+      if (list.length === 0) {
+        setFystackStatus("No ready Stellar wallets found in your Fystack workspace.");
+        return;
       }
 
-      onFystack({
-        address: result.address,
-        xlm: result.balance,
-        usdc: result.usdcBalance ?? null,
-      });
-      setFystackStatus("");
-    } catch (error) {
-      setFystackStatus(
-        error instanceof Error ? error.message : "Balance fetch failed.",
+      // Keep the previous choice if it still exists, else use the first.
+      const stored = readStoredWalletId();
+      const current = activeWalletId || stored;
+      const nextActive = list.some((w) => w.id === current)
+        ? current
+        : list[0].id;
+      onActiveWalletId(nextActive);
+
+      // Balances are read-only lookups; one failure should not hide others.
+      const results = await Promise.allSettled(
+        list.map((w) => fetchWalletBalance(w.address)),
       );
+      const next: Record<string, WalletBalance> = {};
+      results.forEach((result, index) => {
+        if (result.status === "fulfilled") {
+          next[list[index].address] = result.value;
+        }
+      });
+      onBalances(next);
+
+      const failed = results.filter((r) => r.status === "rejected").length;
+      setFystackStatus(
+        failed
+          ? `Loaded ${list.length} wallet(s); ${failed} balance(s) could not be read.`
+          : "",
+      );
+    } catch (error) {
+      if (error instanceof FystackLoginRequiredError) {
+        setNeedsLogin(true);
+        setFystackStatus(error.message);
+      } else {
+        setFystackStatus(
+          error instanceof Error ? error.message : "Could not load wallets.",
+        );
+      }
     } finally {
       setFystackBusy(false);
     }
+  }
+
+  function selectWallet(id: string) {
+    onActiveWalletId(id);
+    storeWalletId(id);
   }
 
   return (
@@ -211,54 +271,104 @@ export function WalletTab({
       >
         <div>
           <h2 id="fystack-heading" className="text-lg font-semibold">
-            Fystack MPC Wallet
+            Fystack MPC Wallets
           </h2>
           <p className="mt-1 text-sm text-slate-400">
-            Holds and moves USDC for escrow and QR payments. Keys are split
-            across MPC nodes; no private key is ever exposed.
+            Hold and move USDC for escrow and QR payments. Keys are split
+            across MPC nodes; no private key is ever exposed. The active
+            wallet is shown in the top bar.
           </p>
         </div>
 
-        {fystack && (
-          <div className="space-y-3 rounded-lg bg-slate-800 p-4">
+        {wallets.length > 0 && (
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-medium">Active wallet</legend>
+            {wallets.map((wallet) => {
+              const balance = balances[wallet.address];
+              const selected = wallet.id === activeWalletId;
+              return (
+                <label
+                  key={wallet.id}
+                  className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition ${
+                    selected
+                      ? "border-blue-500 bg-blue-500/10"
+                      : "border-slate-700 hover:bg-slate-800"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="active-fystack-wallet"
+                    value={wallet.id}
+                    checked={selected}
+                    onChange={() => selectWallet(wallet.id)}
+                    className="mt-1"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{wallet.name}</span>
+                    <span
+                      className="block font-mono text-xs text-slate-400"
+                      title={wallet.address}
+                    >
+                      {shortAddress(wallet.address)}
+                    </span>
+                  </span>
+                  <span className="text-right text-xs">
+                    <span className="block font-semibold text-white">
+                      {balance
+                        ? balance.usdc !== null
+                          ? `${balance.usdc} USDC`
+                          : "No USDC trustline"
+                        : "…"}
+                    </span>
+                    <span className="block text-slate-400">
+                      {balance
+                        ? balance.activated
+                          ? `${balance.xlm} XLM`
+                          : "Not activated"
+                        : ""}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+        )}
+
+        {activeWallet && (
+          <div className="space-y-2 rounded-lg bg-slate-800 p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium">Deposit address</p>
-              <CopyButton value={fystack.address} label="Fystack deposit address" />
+              <p className="text-sm font-medium">
+                Deposit address · {activeWallet.name}
+              </p>
+              <CopyButton
+                value={activeWallet.address}
+                label="Fystack deposit address"
+              />
             </div>
             <p className="break-all font-mono text-xs text-green-400">
-              {fystack.address}
+              {activeWallet.address}
             </p>
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div>
-                <p className="text-xs text-slate-400">USDC</p>
-                <p className="text-xl font-bold">
-                  {fystack.usdc ?? "No trustline"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-400">XLM</p>
-                <p className="text-xl font-bold">{fystack.xlm}</p>
-              </div>
-            </div>
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
-            onClick={loadFystack}
+            onClick={loadWallets}
             disabled={fystackBusy}
             className="rounded-lg bg-emerald-600 px-4 py-3 font-semibold transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {fystackBusy
               ? "Loading..."
-              : fystack
-                ? "Refresh balance"
-                : "Load Fystack wallet"}
+              : wallets.length
+                ? "Refresh wallets & balances"
+                : "Load my Fystack wallets"}
           </button>
           <a
             href="/fystack-connect"
-            className="rounded-lg border border-slate-700 px-4 py-3 text-center font-semibold transition hover:bg-slate-800"
+            className={`rounded-lg border px-4 py-3 text-center font-semibold transition hover:bg-slate-800 ${
+              needsLogin ? "border-amber-500 text-amber-300" : "border-slate-700"
+            }`}
           >
             Log in to Fystack
           </a>
