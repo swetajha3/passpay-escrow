@@ -20,6 +20,7 @@ import {
 } from "@/lib/escrow-signing";
 import { shortAddress } from "../CopyButton";
 import { Alert, Button, Field, inputClass, ProgressLine, ReviewPanel } from "../ui";
+import { useConfirm } from "../ConfirmDialog";
 
 type Phase =
   | "idle"
@@ -86,6 +87,8 @@ export function EscrowActions({
   const [problems, setProblems] = useState<string[]>([]);
   const [progress, setProgress] = useState("");
   const [resultHash, setResultHash] = useState("");
+  const [outcome, setOutcome] = useState<"success" | "warning" | null>(null);
+  const { confirm, confirmDialog } = useConfirm();
 
   if (!kind) {
     return (
@@ -119,6 +122,7 @@ export function EscrowActions({
     setProblems([]);
     setPrepared(null);
     setResultHash("");
+    setOutcome(null);
 
     try {
       // 1. Re-check live escrow state; never act on stale data.
@@ -189,13 +193,17 @@ export function EscrowActions({
     if (!prepared || prepared.checks.some((c) => !c.ok)) return;
 
     const action = ACTIONS[prepared.kind];
-    const confirmed = window.confirm(
-      `Authorize an MPC signature and submit this transaction?\n\n` +
-        `Action: ${action.title}\n${action.describe(prepared.escrow)}\n\n` +
-        `Signing wallet: ${prepared.signer.address}\n` +
-        `Escrow: ${prepared.escrow.contractId}\n` +
-        `Network: Stellar Testnet`,
-    );
+    const confirmed = await confirm({
+      title: `Authorize: ${action.title}`,
+      message: `${action.describe(prepared.escrow)} Fystack will add an MPC signature and submit it.`,
+      rows: [
+        { label: "Signing wallet", value: prepared.signer.address, mono: true },
+        { label: "Escrow", value: prepared.escrow.contractId, mono: true },
+        { label: "Network", value: "Stellar Testnet" },
+      ],
+      confirmLabel: "Authorize & sign",
+      tone: action.movesFunds ? "money" : "neutral",
+    });
     if (!confirmed) return;
 
     setPhase("signing");
@@ -222,11 +230,13 @@ export function EscrowActions({
         setPrepared(null);
         setPhase("done");
         setProgress(`${action.title}: confirmed on-chain.`);
+        setOutcome("success");
         return;
       }
 
       setPhase("done");
       setPrepared(null);
+      setOutcome("warning");
       setProgress(
         "Submitted, but not confirmed yet. Refresh the status in a minute before taking another action.",
       );
@@ -243,14 +253,14 @@ export function EscrowActions({
   return (
     <div className="space-y-4 rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-on-accent">
           {stepNumber}
         </span>
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-blue-300">
             Next step · {config.roleLabel}
           </p>
-          <h3 className="text-lg font-semibold text-white">{config.title}</h3>
+          <h3 className="text-[15px] font-medium text-white">{config.title}</h3>
           <p className="mt-1 text-sm text-slate-400">{config.describe(escrow)}</p>
         </div>
       </div>
@@ -326,6 +336,7 @@ export function EscrowActions({
         text={progress}
         busy={busy}
         hash={resultHash || undefined}
+        tone={outcome ?? "info"}
       />
 
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -349,6 +360,7 @@ export function EscrowActions({
           </Button>
         )}
       </div>
+      {confirmDialog}
     </div>
   );
 }

@@ -10,7 +10,17 @@ import {
   type WalletBalance,
 } from "@/lib/fystack-wallets";
 import { CopyButton, shortAddress } from "../CopyButton";
-import { Alert, Button, Card, Field, Icon, inputClass, ProgressLine } from "../ui";
+import {
+  Alert,
+  Button,
+  Card,
+  Field,
+  inputClass,
+  ProgressLine,
+  Skeleton,
+  type StatusTone,
+  UpdatedAt,
+} from "../ui";
 
 const ACTIVE_WALLET_KEY = "passpay-active-fystack-wallet";
 
@@ -50,17 +60,30 @@ export function WalletTab({
   onBalances: (balances: Record<string, WalletBalance>) => void;
 }) {
   const [username, setUsername] = useState("");
-  const [passkeyStatus, setPasskeyStatus] = useState("");
+  const [passkeyStatus, setPasskeyStatusText] = useState("");
+  const [passkeyTone, setPasskeyTone] = useState<StatusTone>("info");
   const [passkeyBusy, setPasskeyBusy] = useState(false);
-  const [fystackStatus, setFystackStatus] = useState("");
+  const [fystackStatus, setFystackStatusText] = useState("");
+  const [fystackTone, setFystackTone] = useState<StatusTone>("info");
   const [needsLogin, setNeedsLogin] = useState(false);
   const [fystackBusy, setFystackBusy] = useState(false);
+  const [balancesAt, setBalancesAt] = useState<number | null>(null);
 
   const activeWallet = wallets.find((w) => w.id === activeWalletId);
 
+  function setPasskeyStatus(text: string, tone: StatusTone = "info") {
+    setPasskeyStatusText(text);
+    setPasskeyTone(tone);
+  }
+
+  function setFystackStatus(text: string, tone: StatusTone = "info") {
+    setFystackStatusText(text);
+    setFystackTone(tone);
+  }
+
   async function createWallet() {
     if (!username.trim()) {
-      setPasskeyStatus("Please enter your name first.");
+      setPasskeyStatus("Please enter your name first.", "error");
       return;
     }
 
@@ -103,11 +126,12 @@ export function WalletTab({
       } catch {
         // Storage can be unavailable (private mode); not critical.
       }
-      setPasskeyStatus("Your wallet is ready!");
+      setPasskeyStatus("Your passkey wallet is ready. Its address is shown above.", "success");
     } catch (error) {
       console.error(error);
       setPasskeyStatus(
         error instanceof Error ? error.message : "Something went wrong.",
+        "error",
       );
     } finally {
       setPasskeyBusy(false);
@@ -125,11 +149,12 @@ export function WalletTab({
       const wallet = await passkeyKit.connectWallet();
 
       onPasskeyAddress(wallet.contractId);
-      setPasskeyStatus("Signed in with your passkey.");
+      setPasskeyStatus("Signed in with your passkey.", "success");
     } catch (error) {
       console.error(error);
       setPasskeyStatus(
         error instanceof Error ? error.message : "Could not sign in.",
+        "error",
       );
     } finally {
       setPasskeyBusy(false);
@@ -146,7 +171,7 @@ export function WalletTab({
       onWallets(list);
 
       if (list.length === 0) {
-        setFystackStatus("No ready Stellar wallets found in your Fystack workspace.");
+        setFystackStatus("No ready Stellar wallets found in your Fystack workspace.", "warning");
         return;
       }
 
@@ -169,13 +194,17 @@ export function WalletTab({
         }
       });
       onBalances(next);
+      setBalancesAt(Date.now());
 
       const failed = results.filter((r) => r.status === "rejected").length;
-      setFystackStatus(
-        failed
-          ? `Loaded ${list.length} wallet(s); ${failed} balance(s) could not be read.`
-          : "",
-      );
+      if (failed) {
+        setFystackStatus(
+          `Loaded ${list.length} wallet(s), but ${failed} balance(s) could not be read. Try refreshing.`,
+          "warning",
+        );
+      } else {
+        setFystackStatus(`Loaded ${list.length} wallet(s) and their balances.`, "success");
+      }
     } catch (error) {
       if (error instanceof FystackLoginRequiredError) {
         setNeedsLogin(true);
@@ -183,6 +212,7 @@ export function WalletTab({
       } else {
         setFystackStatus(
           error instanceof Error ? error.message : "Could not load wallets.",
+          "error",
         );
       }
     } finally {
@@ -196,28 +226,24 @@ export function WalletTab({
   }
 
   const steps = [
-    { icon: "key" as const, title: "Sign in", text: "Passkey, no seed phrase" },
-    { icon: "shield" as const, title: "Protect", text: "USDC waits in escrow" },
-    { icon: "qr" as const, title: "Spend", text: "Pay a local QR" },
+    { title: "Sign in", text: "passkey, no seed phrase" },
+    { title: "Protect", text: "USDC waits in escrow" },
+    { title: "Spend", text: "pay a local QR" },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* How it works */}
-      <ol className="grid grid-cols-3 gap-2" aria-label="How PassPay works">
+      <ol
+        className="flex flex-wrap gap-x-8 gap-y-2 text-[13px] text-slate-400"
+        aria-label="How PassPay works"
+      >
         {steps.map((step, index) => (
-          <li
-            key={step.title}
-            className="rounded-2xl border border-slate-800 bg-slate-900/50 p-3 text-center sm:p-4"
-          >
-            <span className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-300">
-              <Icon name={step.icon} className="h-4 w-4" />
+          <li key={step.title} className="flex items-baseline gap-2">
+            <span className="tabular text-[11px] text-slate-500">{index + 1}</span>
+            <span>
+              <span className="text-slate-200">{step.title}</span> · {step.text}
             </span>
-            <p className="text-sm font-semibold text-white">
-              <span className="sr-only">Step {index + 1}: </span>
-              {step.title}
-            </p>
-            <p className="mt-0.5 text-xs text-slate-400">{step.text}</p>
           </li>
         ))}
       </ol>
@@ -253,7 +279,6 @@ export function WalletTab({
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. Alex"
               autoComplete="name"
               className={inputClass}
             />
@@ -276,7 +301,7 @@ export function WalletTab({
           </Button>
         </div>
 
-        <ProgressLine text={passkeyStatus} busy={passkeyBusy} />
+        <ProgressLine text={passkeyStatus} busy={passkeyBusy} tone={passkeyTone} />
       </Card>
 
       {/* Fystack MPC custody */}
@@ -284,7 +309,7 @@ export function WalletTab({
         id="fystack"
         icon="lock"
         title="Fystack MPC Wallets"
-        description="Hold and move USDC for escrow and QR payments. Keys are split across MPC nodes, so no private key is ever exposed. The active wallet appears in the top bar."
+        description="Hold and move USDC for escrow and QR payments. Keys are split across MPC nodes, so no private key is ever exposed. The active wallet is shown in the menu under Wallets."
       >
         {needsLogin && (
           <Alert tone="warning">
@@ -296,6 +321,27 @@ export function WalletTab({
               and then load your wallets.
             </p>
           </Alert>
+        )}
+
+        {fystackBusy && wallets.length === 0 && (
+          <div className="space-y-2" aria-hidden="true">
+            {[0, 1].map((row) => (
+              <div
+                key={row}
+                className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3"
+              >
+                <Skeleton className="h-4 w-4 rounded-full" />
+                <span className="flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-32" />
+                  <Skeleton className="h-3 w-20" />
+                </span>
+                <span className="space-y-2">
+                  <Skeleton className="ml-auto h-3.5 w-20" />
+                  <Skeleton className="ml-auto h-3 w-12" />
+                </span>
+              </div>
+            ))}
+          </div>
         )}
 
         {wallets.length > 0 && (
@@ -332,13 +378,19 @@ export function WalletTab({
                       {shortAddress(wallet.address)}
                     </span>
                   </span>
-                  <span className="text-right">
-                    <span className="block text-sm font-semibold text-white">
-                      {balance
-                        ? balance.usdc !== null
-                          ? `${Number(balance.usdc).toLocaleString(undefined, { maximumFractionDigits: 4 })} USDC`
-                          : "No USDC"
-                        : "…"}
+                  <span className="tabular text-right">
+                    <span className="tabular block text-[13px] font-medium text-white">
+                      {balance ? (
+                        balance.usdc !== null ? (
+                          `${Number(balance.usdc).toLocaleString(undefined, { maximumFractionDigits: 4 })} USDC`
+                        ) : (
+                          "No USDC"
+                        )
+                      ) : fystackBusy ? (
+                        <Skeleton className="ml-auto h-4 w-20" />
+                      ) : (
+                        "—"
+                      )}
                     </span>
                     <span className="block text-xs text-slate-500">
                       {balance
@@ -351,6 +403,7 @@ export function WalletTab({
                 </label>
               );
             })}
+            <UpdatedAt at={balancesAt} label="Balances updated" />
           </fieldset>
         )}
 
@@ -374,7 +427,7 @@ export function WalletTab({
           </Button>
           <a
             href="/fystack-connect"
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 font-semibold text-slate-100 transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+            className="inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-800 px-4 py-2 text-[13px] font-medium text-slate-100 transition hover:border-slate-700 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           >
             Log in to Fystack
           </a>
@@ -383,6 +436,7 @@ export function WalletTab({
         <ProgressLine
           text={needsLogin ? "" : fystackStatus}
           busy={fystackBusy}
+          tone={fystackTone}
         />
       </Card>
     </div>

@@ -7,6 +7,7 @@ import {
   type EscrowSummary,
 } from "@/lib/escrow-status";
 import { CopyButton, shortAddress } from "../CopyButton";
+import { Icon, UpdatedAt } from "../ui";
 
 function Badge({
   tone,
@@ -72,13 +73,13 @@ function Stepper({ escrow }: { escrow: EscrowSummary }) {
                 aria-hidden="true"
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                   isDone
-                    ? "bg-emerald-500 text-slate-950"
+                    ? "bg-emerald-500 text-on-bright"
                     : isCurrent
-                      ? "bg-blue-500 text-white"
+                      ? "bg-blue-500 text-on-accent"
                       : "bg-slate-700 text-slate-300"
                 }`}
               >
-                {isDone ? "✓" : index + 1}
+                {isDone ? <Icon name="check" className="h-3.5 w-3.5" /> : index + 1}
               </span>
               <span>
                 {step.label}
@@ -116,7 +117,14 @@ function RoleRow({ label, addresses }: { label: string; addresses: string[] }) {
   );
 }
 
-export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
+export function EscrowStatusPanel({
+  escrow,
+  checkedAt,
+}: {
+  escrow: EscrowSummary;
+  /** When this status was read from the network (ms since epoch). */
+  checkedAt: number | null;
+}) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -134,6 +142,19 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
         <Badge tone="slate">
           {escrow.network || "testnet"} · {escrow.type || "single-release"}
         </Badge>
+        <span className="ml-auto">
+          <UpdatedAt at={checkedAt} label="Status as of" />
+        </span>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2">
+        <span className="min-w-0">
+          <span className="block text-xs text-slate-400">Contract</span>
+          <span className="block truncate font-mono text-xs" title={escrow.contractId}>
+            {escrow.contractId}
+          </span>
+        </span>
+        <CopyButton value={escrow.contractId} label="escrow contract ID" />
       </div>
 
       <Stepper escrow={escrow} />
@@ -141,13 +162,13 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
           <p className="text-xs text-slate-400">Escrow amount</p>
-          <p className="text-xl font-bold">
+          <p className="tabular text-lg font-medium">
             {escrow.amount} {escrow.assetName}
           </p>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
           <p className="text-xs text-slate-400">Held in escrow now</p>
-          <p className="text-xl font-bold">
+          <p className="tabular text-lg font-medium">
             {escrow.balance} {escrow.assetName}
           </p>
         </div>
@@ -169,7 +190,7 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
       ))}
 
       <details className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
-        <summary className="cursor-pointer text-sm font-medium">Roles</summary>
+        <summary className="cursor-pointer rounded text-sm font-medium transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">Roles</summary>
         <dl className="mt-2 divide-y divide-slate-800">
           <RoleRow label="Receiver" addresses={[escrow.roles.receiver].filter(Boolean)} />
           <RoleRow label="Service provider" addresses={escrow.roles.serviceProviders} />
@@ -201,15 +222,18 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
                   )}
                 </span>
                 {event.txHash && (
-                  <a
-                    href={explorerTxUrl(event.txHash)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-xs text-blue-400 underline"
-                  >
-                    {event.txHash.slice(0, 8)}…
-                    <span className="sr-only"> (opens Stellar Expert)</span>
-                  </a>
+                  <span className="flex items-center gap-2">
+                    <a
+                      href={explorerTxUrl(event.txHash)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-xs text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
+                    >
+                      {event.txHash.slice(0, 8)}…
+                      <span className="sr-only"> (opens Stellar Expert)</span>
+                    </a>
+                    <CopyButton value={event.txHash} label={`${event.label} transaction hash`} />
+                  </span>
                 )}
               </li>
             ))}
@@ -221,9 +245,10 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
         href={explorerContractUrl(escrow.contractId)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-block text-sm text-blue-400 underline"
+        className="inline-flex items-center gap-1 text-sm text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
       >
         View contract on Stellar Expert
+        <Icon name="external" className="h-3 w-3" />
       </a>
     </div>
   );

@@ -21,6 +21,7 @@ import { fetchEscrowSummary, type EscrowSummary } from "@/lib/escrow-status";
 import type { FystackWallet } from "@/lib/fystack-wallets";
 import { shortAddress } from "../CopyButton";
 import { Alert, Button, Field, inputClass, ProgressLine, ReviewPanel } from "../ui";
+import { useConfirm } from "../ConfirmDialog";
 
 type Phase = "edit" | "preparing" | "review" | "signing" | "confirming";
 
@@ -48,6 +49,8 @@ export function CreateEscrowForm({
   const [problems, setProblems] = useState<string[]>([]);
   const [progress, setProgress] = useState("");
   const [resultHash, setResultHash] = useState("");
+  const [outcome, setOutcome] = useState<"success" | "warning" | null>(null);
+  const { confirm, confirmDialog } = useConfirm();
 
   const sender =
     wallets.find((w) => w.id === (senderId || activeWalletId)) ??
@@ -94,6 +97,7 @@ export function CreateEscrowForm({
 
     setPhase("preparing");
     setResultHash("");
+    setOutcome(null);
 
     try {
       setProgress("Preparing the escrow deployment...");
@@ -136,14 +140,19 @@ export function CreateEscrowForm({
   async function sign() {
     if (!prepared || prepared.checks.some((c) => !c.ok)) return;
 
-    const confirmed = window.confirm(
-      `Authorize an MPC signature and deploy this escrow?\n\n` +
-        `Amount: ${prepared.form.amount} USDC (funded in the next step)\n` +
-        `Receiver: ${prepared.form.receiver}\n` +
-        `Service provider: ${prepared.form.serviceProvider}\n` +
-        `Signing wallet: ${prepared.signer.address}\n` +
-        `Network: Stellar Testnet`,
-    );
+    const confirmed = await confirm({
+      title: "Authorize: Deploy escrow",
+      message:
+        "Fystack will add an MPC signature and deploy a new escrow contract. No USDC moves yet; funding is the next step.",
+      rows: [
+        { label: "Amount", value: `${prepared.form.amount} USDC` },
+        { label: "Receiver", value: prepared.form.receiver, mono: true },
+        { label: "Service provider", value: prepared.form.serviceProvider, mono: true },
+        { label: "Signing wallet", value: prepared.signer.address, mono: true },
+        { label: "Network", value: "Stellar Testnet" },
+      ],
+      confirmLabel: "Authorize & deploy",
+    });
     if (!confirmed) return;
 
     setPhase("signing");
@@ -164,6 +173,7 @@ export function CreateEscrowForm({
 
       if (!escrow) {
         setPhase("review");
+        setOutcome("warning");
         setProgress(
           `Submitted, but the escrow is not readable yet. Check contract ${prepared.contractId} again in a minute.`,
         );
@@ -174,6 +184,7 @@ export function CreateEscrowForm({
       setPhase("edit");
       setForm(EMPTY_FORM);
       setProgress(`Escrow deployed: ${escrow.contractId}. Next step: fund it.`);
+      setOutcome("success");
       onDeployed(escrow);
     } catch (error) {
       setPhase("review");
@@ -256,7 +267,7 @@ export function CreateEscrowForm({
             <input
               id={`escrow-${key}`}
               value={form[key]}
-              placeholder="G..."
+              aria-describedby="escrow-address-hint"
               spellCheck={false}
               disabled={locked}
               onChange={(e) => update(key, e.target.value)}
@@ -265,6 +276,9 @@ export function CreateEscrowForm({
           </Field>
         ))}
       </div>
+      <p id="escrow-address-hint" className="-mt-2 text-xs text-slate-500">
+        Each role is a Stellar address: starts with G, 56 characters.
+      </p>
 
       <p className="rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs text-slate-400">
         Stellar Testnet · Single release · USDC · Your wallet is the approver,
@@ -290,7 +304,8 @@ export function CreateEscrowForm({
         </ReviewPanel>
       )}
 
-      <ProgressLine text={progress} busy={busy} hash={resultHash || undefined} />
+      <ProgressLine text={progress} busy={busy} hash={resultHash || undefined}
+        tone={outcome ?? "info"} />
 
       <div className="flex flex-col gap-2 sm:flex-row">
         {phase === "review" && prepared ? (
@@ -308,6 +323,7 @@ export function CreateEscrowForm({
           </Button>
         )}
       </div>
+      {confirmDialog}
     </div>
   );
 }

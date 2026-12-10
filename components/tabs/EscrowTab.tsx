@@ -6,7 +6,7 @@ import type { FystackWallet } from "@/lib/fystack-wallets";
 import { EscrowStatusPanel } from "../escrow/EscrowStatusPanel";
 import { EscrowActions } from "../escrow/EscrowActions";
 import { CreateEscrowForm } from "../escrow/CreateEscrowForm";
-import { Alert, Button, Card, Field, inputClass } from "../ui";
+import { Alert, Button, Card, Field, inputClass, Skeleton } from "../ui";
 
 // The demo escrow from the first end-to-end run (already released).
 const DEFAULT_CONTRACT_ID =
@@ -25,6 +25,13 @@ export function EscrowTab({
   const [escrow, setEscrow] = useState<EscrowSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [checkedAt, setCheckedAt] = useState<number | null>(null);
+
+  // Every fresh read of the escrow records when it happened.
+  function showEscrow(next: EscrowSummary) {
+    setEscrow(next);
+    setCheckedAt(Date.now());
+  }
 
   async function checkStatus() {
     const id = contractId.trim();
@@ -38,7 +45,7 @@ export function EscrowTab({
     setError("");
 
     try {
-      setEscrow(await fetchEscrowSummary(id));
+      showEscrow(await fetchEscrowSummary(id));
     } catch (err) {
       setEscrow(null);
       setError(err instanceof Error ? err.message : "Could not load the escrow.");
@@ -48,7 +55,7 @@ export function EscrowTab({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <Card
         id="escrow-status"
         icon="shield"
@@ -64,7 +71,7 @@ export function EscrowTab({
                 setContractId(e.target.value);
                 setEscrow(null);
               }}
-              placeholder="C..."
+              aria-describedby="escrow-contract-hint"
               spellCheck={false}
               className={`${inputClass} min-w-0 flex-1 font-mono text-xs`}
             />
@@ -72,9 +79,27 @@ export function EscrowTab({
               {escrow ? "Refresh status" : "Check status"}
             </Button>
           </div>
+          <p id="escrow-contract-hint" className="mt-1 text-xs text-slate-500">
+            Starts with C, 56 characters. Prefilled with the demo escrow.
+          </p>
         </Field>
 
         {error && <Alert tone="error">{error}</Alert>}
+
+        {loading && !escrow && (
+          <div className="space-y-4" aria-hidden="true">
+            <Skeleton className="h-2 w-full rounded-full" />
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+              {[0, 1, 2, 3, 4].map((step) => (
+                <Skeleton key={step} className="h-10 w-full rounded-lg" />
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Skeleton className="h-20 w-full rounded-xl" />
+              <Skeleton className="h-20 w-full rounded-xl" />
+            </div>
+          </div>
+        )}
 
         {escrow && (
           <>
@@ -82,9 +107,9 @@ export function EscrowTab({
               key={escrow.contractId}
               escrow={escrow}
               wallets={wallets}
-              onEscrowUpdated={setEscrow}
+              onEscrowUpdated={showEscrow}
             />
-            <EscrowStatusPanel escrow={escrow} />
+            <EscrowStatusPanel escrow={escrow} checkedAt={checkedAt} />
           </>
         )}
       </Card>
@@ -100,7 +125,7 @@ export function EscrowTab({
           activeWalletId={activeWalletId}
           onDeployed={(deployed) => {
             setContractId(deployed.contractId);
-            setEscrow(deployed);
+            showEscrow(deployed);
             setError("");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}

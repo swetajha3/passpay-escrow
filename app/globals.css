@@ -1,10 +1,63 @@
 @import "tailwindcss";
 
-/* PassPay is a dark-only interface. */
+/*
+ * Themes. PassPay is dark-first; a light theme is chosen with the toggle in
+ * the sidebar (stored in localStorage, applied before paint by the script in
+ * app/layout.tsx as <html data-theme="light|dark">).
+ *
+ * Components are written with dark-theme utility classes (slate-900 cards,
+ * blue-300 text...). The light theme re-maps those palette variables, so
+ * every component gets a matching light version without per-class edits.
+ */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@theme {
+  /* Fixed text colours for use ON coloured fills; never re-mapped. */
+  --color-on-accent: #fff;
+  --color-on-bright: oklch(12.9% 0.042 264.695);
+}
+
 :root {
   color-scheme: dark;
   --background: #020617; /* slate-950 */
   --foreground: #e2e8f0; /* slate-200 */
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: oklch(98.4% 0.003 247.858);
+  --foreground: oklch(27.9% 0.041 260.031);
+
+  /* Neutrals: surfaces get lighter as the dark scale gets darker. */
+  --color-white: oklch(12.9% 0.042 264.695);
+  --color-slate-100: oklch(20.8% 0.042 265.755);
+  --color-slate-200: oklch(27.9% 0.041 260.031);
+  --color-slate-300: oklch(37.2% 0.044 257.287);
+  --color-slate-400: oklch(44.6% 0.043 257.281);
+  --color-slate-500: oklch(52% 0.046 257.417);
+  --color-slate-600: oklch(70.4% 0.04 256.788);
+  --color-slate-700: oklch(86.9% 0.022 252.894);
+  --color-slate-800: oklch(92.9% 0.013 255.508);
+  --color-slate-900: oklch(100% 0 0);
+  --color-slate-950: oklch(98.4% 0.003 247.858);
+
+  /* Accents: the pale text tints used on dark become deep tints on light. */
+  --color-blue-100: oklch(37.9% 0.146 265.522);
+  --color-blue-200: oklch(42.4% 0.199 265.638);
+  --color-blue-300: oklch(48.8% 0.243 264.376);
+  --color-blue-400: oklch(54.6% 0.245 262.881);
+  --color-indigo-200: oklch(39.8% 0.195 277.366);
+  --color-indigo-300: oklch(45.7% 0.24 277.023);
+  --color-emerald-200: oklch(43.2% 0.095 166.913);
+  --color-emerald-300: oklch(50.8% 0.118 165.612);
+  --color-emerald-400: oklch(59.6% 0.145 163.225);
+  --color-green-300: oklch(52.7% 0.154 150.069);
+  --color-amber-200: oklch(47.3% 0.137 46.201);
+  --color-amber-300: oklch(55.5% 0.163 48.998);
+  --color-amber-400: oklch(66.6% 0.179 58.318);
+  --color-red-200: oklch(44.4% 0.177 26.899);
+  --color-red-300: oklch(50.5% 0.213 27.518);
+  --color-red-400: oklch(57.7% 0.245 27.325);
 }
 
 @theme inline {
@@ -14,15 +67,121 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  /* Anchor jumps (e.g. #faq) clear the sticky header. */
+  scroll-padding-top: 6rem;
+}
+
+/* Safety net: nothing may cause sideways page scrolling on phones.
+   (clip, unlike hidden, does not break the sticky header.) */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease;
 }
 
 ::selection {
   background: rgb(59 130 246 / 0.35);
+}
+
+/* Scrollbars: thin and theme-coloured everywhere. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-slate-700) transparent;
+}
+
+/*
+ * A defined scroll area (the sidebar and the mobile menu): its own
+ * always-present track, so it is clear the column scrolls on its own.
+ */
+.scroll-area {
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-slate-700) var(--color-slate-900);
+}
+
+.scroll-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scroll-area::-webkit-scrollbar-track {
+  background: var(--color-slate-900);
+}
+
+.scroll-area::-webkit-scrollbar-thumb {
+  background: var(--color-slate-700);
+  border-radius: 999px;
+  border: 2px solid var(--color-slate-900);
+}
+
+/* The mobile menu slides in from the left instead of popping up. */
+dialog.drawer[open] {
+  animation: drawer-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* Amounts and countdowns line up digit by digit. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modal confirmation dialog backdrop. */
+dialog::backdrop {
+  background: rgb(2 6 23 / 0.7);
+  backdrop-filter: blur(3px);
+}
+
+dialog[open] {
+  animation: dialog-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* Generic fade-in (e.g. content appearing inside a growing panel). */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Skeleton shimmer for loading placeholders. */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-slate-800) 0%,
+    var(--color-slate-700) 50%,
+    var(--color-slate-800) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -31,5 +190,50 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Print: a clean record of the current tab (escrow status, payment status).
+ * The theme script switches to the light theme before printing.
+ */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  header,
+  footer,
+  button,
+  dialog,
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #fff !important;
+  }
+
+  section,
+  li,
+  details {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  /* Print the destination of explorer links so the record is checkable. */
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9px;
+    word-break: break-all;
   }
 }

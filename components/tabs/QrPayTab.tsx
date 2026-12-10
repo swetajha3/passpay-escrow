@@ -24,8 +24,9 @@ import {
   validateWithFystack,
 } from "@/lib/escrow-signing";
 import type { FystackWallet, WalletBalance } from "@/lib/fystack-wallets";
-import { shortAddress } from "../CopyButton";
+import { CopyButton, shortAddress } from "../CopyButton";
 import { Alert, Button, Card, Field, Icon, inputClass, ProgressLine, ReviewPanel } from "../ui";
+import { useConfirm } from "../ConfirmDialog";
 
 type Phase =
   | "idle"
@@ -71,6 +72,30 @@ function Countdown({ expiresAt, now }: { expiresAt: string; now: number }) {
   );
 }
 
+/** Gaian holds a quote for 120 seconds; the bar drains as it runs out. */
+const QUOTE_SECONDS = 120;
+
+function CountdownBar({ expiresAt, now }: { expiresAt: string; now: number }) {
+  const left = Math.max(0, msUntil(expiresAt, now) / 1000);
+  const percent = Math.min(100, (left / QUOTE_SECONDS) * 100);
+  const tone = left <= 0 ? "bg-red-400" : left <= 20 ? "bg-amber-400" : "bg-green-400";
+  return (
+    <div
+      role="progressbar"
+      aria-label="Quote time remaining"
+      aria-valuemin={0}
+      aria-valuemax={QUOTE_SECONDS}
+      aria-valuenow={Math.ceil(left)}
+      aria-valuetext={`${Math.ceil(left)} seconds left`}
+      className="h-1.5 overflow-hidden rounded-full bg-slate-800"
+    >
+      <div
+        className={`h-full rounded-full transition-[width,background-color] duration-1000 ease-linear ${tone}`}
+        style={{ width: `${percent}%` }}
+      />
+    </div>
+  );
+}
 
 export function QrPayTab({
   wallets,
@@ -96,6 +121,7 @@ export function QrPayTab({
   // during prerender; it is set from Date.now() in event handlers and the
   // 1-second ticker (a countdown only shows after a quote is fetched).
   const [now, setNow] = useState(0);
+  const { confirm, confirmDialog } = useConfirm();
 
   const payer =
     wallets.find((w) => w.id === (payerId || activeWalletId)) ?? wallets[0] ?? null;
@@ -199,15 +225,29 @@ export function QrPayTab({
   async function pay() {
     if (!order || !quote || !payer || checks.some((c) => !c.ok) || orderExpired) return;
 
-    const confirmed = window.confirm(
-      `Authorize an MPC signature and pay this QR?\n\n` +
-        `Merchant: ${parsed?.beneficiaryName ?? "Unknown"} (${parsed?.bankName ?? parsed?.qrProvider ?? "QR"})\n` +
-        `They receive: ${quote.fiatAmount} ${quote.fiatCurrency}\n` +
-        `You pay: ${order.settlementAmount} USDC\n` +
-        `From: ${payer.address}\n` +
-        `Network: Stellar Testnet`,
-    );
+    const confirmed = await confirm({
+      title: "Authorize this payment",
+      message:
+        "Fystack will add an MPC signature and send the USDC to Gaian, who pays the merchant. This cannot be undone.",
+      rows: [
+        {
+          label: "Merchant",
+          value: `${parsed?.beneficiaryName ?? "Unknown"} (${parsed?.bankName ?? parsed?.qrProvider ?? "QR"})`,
+        },
+        { label: "They receive", value: `${quote.fiatAmount} ${quote.fiatCurrency}` },
+        { label: "You pay", value: `${order.settlementAmount} USDC` },
+        { label: "From", value: payer.address, mono: true },
+        { label: "Network", value: "Stellar Testnet" },
+      ],
+      confirmLabel: "Authorize & pay",
+      tone: "money",
+    });
     if (!confirmed) return;
+    // The order can expire while the dialog is open.
+    if (msUntil(order.expiresAt, Date.now()) <= 0) {
+      setError("The order expired before you confirmed. Get a new quote.");
+      return;
+    }
 
     setPhase("signing");
     setError("");
@@ -299,7 +339,7 @@ export function QrPayTab({
   const stages: Tracker["stage"][] = ["verifying", "processing", "completed"];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <Card
         id="qr"
         icon="qr"
@@ -340,10 +380,13 @@ export function QrPayTab({
             }}
             rows={3}
             spellCheck={false}
-            placeholder="Paste the QR payload (e.g. 000201...)"
+            aria-describedby="qr-input-hint"
             disabled={busy || phase === "review"}
             className={`${inputClass} font-mono text-xs`}
           />
+          <p id="qr-input-hint" className="mt-1 text-xs text-slate-500">
+            The text inside the merchant&apos;s QR code (VietQR starts with 000201).
+          </p>
           <Button
             onClick={readQr}
             loading={phase === "parsing"}
@@ -360,7 +403,7 @@ export function QrPayTab({
             <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-emerald-300">
               <Icon name="check" className="h-3.5 w-3.5" /> Merchant verified by Gaian
             </p>
-            <p className="mt-1 text-lg font-semibold text-white">
+            <p className="mt-1 text-[15px] font-medium text-white">
               {parsed.beneficiaryName || "Unnamed beneficiary"}
             </p>
             <dl className="mt-2 grid grid-cols-2 gap-2 text-slate-300">
@@ -400,7 +443,6 @@ export function QrPayTab({
                     setQuote(null);
                   }}
                   disabled={busy || phase === "review"}
-                  placeholder="e.g. 25000"
                   className={inputClass}
                 />
               </Field>
@@ -447,7 +489,8 @@ export function QrPayTab({
               <h3 className="text-sm font-semibold uppercase tracking-wide text-indigo-300">You pay</h3>
               <Countdown expiresAt={quote.expiresAt} now={now} />
             </div>
-            <p className="text-3xl font-bold tracking-tight text-white">
+            <CountdownBar expiresAt={quote.expiresAt} now={now} />
+            <p className="tabular text-2xl font-medium tracking-tight text-white">
               {quote.settlementAmount} <span className="text-lg text-slate-400">{quote.settlementCurrency}</span>
             </p>
             <p className="text-sm text-slate-400">
@@ -483,6 +526,10 @@ export function QrPayTab({
               address <span className="break-all font-mono text-xs">{order.depositAddress}</span>{" "}
               (memo {order.memo ?? "—"}). Gaian pays the merchant {quote?.fiatAmount}{" "}
               {quote?.fiatCurrency}. This cannot be undone.
+              <span className="mt-2 flex flex-wrap gap-2">
+                <CopyButton value={order.depositAddress} label="Gaian deposit address" text="Copy address" />
+                {order.memo && <CopyButton value={order.memo} label="payment memo" text="Copy memo" />}
+              </span>
             </Alert>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button
@@ -520,7 +567,7 @@ export function QrPayTab({
             }`}
             aria-live="polite"
           >
-            <h3 className="font-semibold text-white">Payment status</h3>
+            <h3 className="text-[13px] font-medium text-white">Payment status</h3>
             <ol className="grid grid-cols-3 gap-2 text-center text-xs">
               {stages.map((stage, index) => {
                 const current = tracker.stage === "failed" ? -1 : stages.indexOf(tracker.stage);
@@ -551,7 +598,13 @@ export function QrPayTab({
             ) : (
               <ProgressLine text={tracker.label} busy={phase === "tracking"} />
             )}
-            <ProgressLine text={`Order ${order?.orderId ?? ""} · transaction`} hash={tracker.hash} />
+            {order && (
+              <p className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+                Order <span className="break-all font-mono text-xs">{order.orderId}</span>
+                <CopyButton value={order.orderId} label="Gaian order ID" />
+              </p>
+            )}
+            <ProgressLine text="Payment transaction" hash={tracker.hash} />
             {phase === "finished" && (
               <Button variant="secondary" onClick={startOver} className="w-full">
                 Pay another QR
@@ -564,6 +617,7 @@ export function QrPayTab({
 
         {error && <Alert tone="error">{error}</Alert>}
       </Card>
+      {confirmDialog}
     </div>
   );
 }

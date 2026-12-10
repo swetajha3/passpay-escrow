@@ -5,10 +5,11 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { InspectionCheck } from "@/lib/escrow-actions";
 import { explorerTxUrl } from "@/lib/escrow-status";
+import { CopyButton } from "./CopyButton";
 
 /* ---------- Icons (inline SVG, decorative) ---------- */
 
-type IconName =
+export type IconName =
   | "wallet"
   | "shield"
   | "qr"
@@ -18,7 +19,8 @@ type IconName =
   | "info"
   | "external"
   | "key"
-  | "lock";
+  | "lock"
+  | "arrowDown";
 
 const PATHS: Record<IconName, ReactNode> = {
   wallet: (
@@ -69,6 +71,7 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </>
   ),
+  arrowDown: <path d="M12 5v14M19 12l-7 7-7-7" />,
 };
 
 export function Icon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
@@ -100,11 +103,11 @@ export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
 /* ---------- Button ---------- */
 
 const VARIANTS = {
-  primary: "bg-blue-600 text-white hover:bg-blue-500",
-  secondary: "border border-slate-700 bg-slate-900 text-slate-100 hover:bg-slate-800",
-  success: "bg-emerald-600 text-white hover:bg-emerald-500",
-  warning: "bg-amber-500 text-slate-950 hover:bg-amber-400",
-  ghost: "text-slate-300 hover:bg-slate-800",
+  primary: "bg-blue-600 text-on-accent hover:bg-blue-500 active:bg-blue-700",
+  secondary: "border border-slate-700 bg-slate-900 text-slate-100 hover:border-slate-600 hover:bg-slate-800",
+  success: "bg-emerald-600 text-on-accent hover:bg-emerald-500 active:bg-emerald-700",
+  warning: "bg-amber-500 text-on-bright hover:bg-amber-400 active:bg-amber-600",
+  ghost: "text-slate-300 hover:bg-slate-800 hover:text-white",
 } as const;
 
 export function Button({
@@ -120,14 +123,14 @@ export function Button({
   size?: "sm" | "md";
   loading?: boolean;
 }) {
-  const sizing = size === "sm" ? "min-h-9 px-3 py-1.5 text-sm" : "min-h-12 px-4 py-3";
+  const sizing = size === "sm" ? "min-h-8 px-3 py-1 text-xs" : "min-h-10 px-4 py-2 text-[13px]";
   return (
     <button
       type="button"
       {...props}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-50 ${sizing} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-50 ${sizing} ${VARIANTS[variant]} ${className}`}
     >
       {loading && <Spinner />}
       {children}
@@ -155,21 +158,17 @@ export function Card({
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="space-y-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 shadow-lg shadow-black/20 sm:p-6"
+      className="space-y-7 rounded-2xl border border-slate-800/70 p-6 sm:p-8"
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          {icon && (
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-300">
-              <Icon name={icon} className="h-5 w-5" />
-            </span>
-          )}
+          {icon && <Icon name={icon} className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />}
           <div>
-            <h2 id={`${id}-heading`} className="text-lg font-semibold text-white">
+            <h2 id={`${id}-heading`} className="text-[15px] font-medium text-white">
               {title}
             </h2>
             {description && (
-              <p className="mt-1 text-sm leading-relaxed text-slate-400">{description}</p>
+              <p className="mt-2 max-w-prose text-[13px] leading-relaxed text-slate-400">{description}</p>
             )}
           </div>
         </div>
@@ -200,7 +199,7 @@ export function Alert({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`flex gap-3 rounded-xl border p-3 text-sm leading-relaxed ${style.box}`}
+      className={`flex gap-3 rounded-lg border px-3.5 py-3 text-[13px] leading-relaxed ${style.box}`}
     >
       <Icon name={style.icon} className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0 flex-1 space-y-1 break-words">{children}</div>
@@ -210,18 +209,47 @@ export function Alert({
 
 /* ---------- Progress line with optional explorer link ---------- */
 
+export type StatusTone = "info" | "success" | "warning" | "error";
+
 export function ProgressLine({
   text,
   busy,
   hash,
+  tone = "info",
 }: {
   text: string;
   busy?: boolean;
   hash?: string;
+  /** A finished outcome (success / warning / error) shows as a coloured message. */
+  tone?: StatusTone;
 }) {
   if (!text) return null;
+  if (!busy && tone !== "info") {
+    return (
+      <Alert tone={tone}>
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="break-all">{text}</span>
+          {hash && (
+            <>
+              <a
+                href={explorerTxUrl(hash)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-xs underline underline-offset-2"
+              >
+                {hash.slice(0, 8)}…
+                <Icon name="external" className="h-3 w-3" />
+                <span className="sr-only"> (opens Stellar Expert)</span>
+              </a>
+              <CopyButton value={hash} label="transaction hash" />
+            </>
+          )}
+        </p>
+      </Alert>
+    );
+  }
   return (
-    <p role="status" className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+    <p role="status" className="flex flex-wrap items-center gap-2 text-[13px] text-slate-400">
       {busy && <Spinner className="h-4 w-4 text-blue-300" />}
       <span className="break-all">{text}</span>
       {hash && (
@@ -229,13 +257,14 @@ export function ProgressLine({
           href={explorerTxUrl(hash)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-mono text-xs text-blue-400 underline"
+          className="inline-flex items-center gap-1 font-mono text-xs text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
         >
           {hash.slice(0, 8)}…
           <Icon name="external" className="h-3 w-3" />
           <span className="sr-only"> (opens Stellar Expert)</span>
         </a>
       )}
+      {hash && <CopyButton value={hash} label="transaction hash" />}
     </p>
   );
 }
@@ -315,7 +344,7 @@ export function ReviewPanel({
 /* ---------- Form field ---------- */
 
 export const inputClass =
-  "w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 disabled:opacity-60";
+  "w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 disabled:opacity-60";
 
 export function Field({
   id,
@@ -330,11 +359,34 @@ export function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-200">
+      <label htmlFor={id} className="mb-2 block text-[13px] text-slate-300">
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[12px] text-slate-500">{hint}</p>}
     </div>
+  );
+}
+
+/* ---------- Loading skeleton ---------- */
+
+/** A shimmering placeholder block. Size it with className (h-4 w-24...). */
+export function Skeleton({ className = "h-4 w-full" }: { className?: string }) {
+  return <span aria-hidden="true" className={`skeleton block rounded-md ${className}`} />;
+}
+
+/* ---------- "Last updated" stamp ---------- */
+
+/** Shows when a piece of live data was last fetched, e.g. "Updated 14:03:22". */
+export function UpdatedAt({ at, label = "Updated" }: { at: number | null; label?: string }) {
+  if (!at) return null;
+  const date = new Date(at);
+  return (
+    <p className="text-xs text-slate-500">
+      {label}{" "}
+      <time dateTime={date.toISOString()} className="tabular">
+        {date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+      </time>
+    </p>
   );
 }
