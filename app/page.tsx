@@ -8,6 +8,7 @@ import {
 } from "react";
 import { TopBar } from "@/components/TopBar";
 import { WalletTab } from "@/components/tabs/WalletTab";
+import { EscrowTab } from "@/components/tabs/EscrowTab";
 import { ComingSoonTab } from "@/components/tabs/ComingSoonTab";
 
 const TABS = [
@@ -124,11 +125,7 @@ export default function Home() {
           aria-labelledby="tab-escrow"
           hidden={activeTab !== "escrow"}
         >
-          <ComingSoonTab
-            title="Send & Escrow"
-            description="Create, fund, approve and release a single-release USDC escrow. The new tab is built in Step 2; the full working flow is available on the escrow page meanwhile."
-            link={{ href: "/escrow", label: "Open escrow page" }}
-          />
+          <EscrowTab />
         </div>
 
         <div
