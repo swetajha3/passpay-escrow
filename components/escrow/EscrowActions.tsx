@@ -10,11 +10,7 @@ import {
   type EscrowActionKind,
   type InspectionCheck,
 } from "@/lib/escrow-actions";
-import {
-  explorerTxUrl,
-  fetchEscrowSummary,
-  type EscrowSummary,
-} from "@/lib/escrow-status";
+import { fetchEscrowSummary, type EscrowSummary } from "@/lib/escrow-status";
 import type { FystackWallet } from "@/lib/fystack-wallets";
 import {
   inspectXdr,
@@ -23,6 +19,7 @@ import {
   waitFor,
 } from "@/lib/escrow-signing";
 import { shortAddress } from "../CopyButton";
+import { Alert, Button, Field, inputClass, ProgressLine, ReviewPanel } from "../ui";
 
 type Phase =
   | "idle"
@@ -92,10 +89,10 @@ export function EscrowActions({
 
   if (!kind) {
     return (
-      <div className="rounded-lg border border-green-600/50 bg-green-600/10 p-4 text-sm text-green-200">
+      <Alert tone="success">
         This escrow has completed its lifecycle. Funds were released to the
         receiver.
-      </div>
+      </Alert>
     );
   }
 
@@ -241,29 +238,32 @@ export function EscrowActions({
   }
 
   const allChecksPass = prepared?.checks.every((c) => c.ok) ?? false;
+  const stepNumber = ["fund", "milestone", "approve", "release"].indexOf(kind) + 2;
 
   return (
-    <div className="space-y-4 rounded-lg border border-slate-700 p-4">
-      <div>
-        <p className="text-xs uppercase tracking-wide text-slate-400">Next step</p>
-        <h3 className="text-lg font-semibold">{config.title}</h3>
-        <p className="mt-1 text-sm text-slate-400">{config.describe(escrow)}</p>
+    <div className="space-y-4 rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+          {stepNumber}
+        </span>
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-blue-300">
+            Next step · {config.roleLabel}
+          </p>
+          <h3 className="text-lg font-semibold text-white">{config.title}</h3>
+          <p className="mt-1 text-sm text-slate-400">{config.describe(escrow)}</p>
+        </div>
       </div>
 
       {wallets.length === 0 ? (
-        <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
-          Load your Fystack wallets in the Wallet tab to continue.
-        </p>
+        <Alert tone="warning">Load your Fystack wallets in the Wallet tab to continue.</Alert>
       ) : eligible.length === 0 ? (
-        <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <Alert tone="warning">
           None of your Fystack wallets is this escrow&apos;s{" "}
           {config.roleLabel.toLowerCase()} ({allowed.map(shortAddress).join(", ")}).
-        </p>
+        </Alert>
       ) : (
-        <div>
-          <label htmlFor="escrow-signer" className="mb-2 block text-sm font-medium">
-            Sign as ({config.roleLabel})
-          </label>
+        <Field id="escrow-signer" label={`Sign as (${config.roleLabel})`}>
           <select
             id="escrow-signer"
             value={signer?.id ?? ""}
@@ -272,7 +272,7 @@ export function EscrowActions({
               reset();
             }}
             disabled={busy || phase === "review"}
-            className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-sm"
+            className={inputClass}
           >
             {eligible.map((w) => (
               <option key={w.id} value={w.id}>
@@ -280,122 +280,73 @@ export function EscrowActions({
               </option>
             ))}
           </select>
-        </div>
+        </Field>
       )}
 
       {kind === "milestone" && (
-        <div>
-          <label htmlFor="milestone-evidence" className="mb-2 block text-sm font-medium">
-            Evidence of completed work
-          </label>
+        <Field id="milestone-evidence" label="Evidence of completed work">
           <input
             id="milestone-evidence"
             value={evidence}
             onChange={(e) => setEvidence(e.target.value)}
             maxLength={200}
             disabled={busy || phase === "review"}
-            className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-sm"
+            className={inputClass}
           />
-        </div>
+        </Field>
       )}
 
       {problems.length > 0 && (
-        <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+        <Alert tone="error">
           {problems.map((p) => (
             <p key={p}>{p}</p>
           ))}
-        </div>
+        </Alert>
       )}
 
       {prepared && phase !== "done" && (
-        <div className="space-y-3 rounded-lg border border-slate-700 bg-slate-950 p-4">
-          <h4 className={`font-semibold ${allChecksPass ? "text-green-400" : "text-red-400"}`}>
-            {allChecksPass
-              ? "Transaction review: all checks passed"
-              : "Transaction review: checks FAILED. Do not sign."}
-          </h4>
-          <ul className="space-y-1 text-sm">
-            {prepared.checks.map((check) => (
-              <li key={check.label} className="flex gap-2">
-                <span aria-hidden="true" className={check.ok ? "text-green-400" : "text-red-400"}>
-                  {check.ok ? "✓" : "✗"}
-                </span>
-                <span>
-                  {check.label}
-                  <span className="sr-only">{check.ok ? " passed" : " failed"}</span>
-                  {check.detail && (
-                    <span className="ml-1 break-all font-mono text-xs text-slate-400">
-                      ({check.detail})
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-slate-400">
-            Network: Stellar Testnet (applied by Fystack when signing). Not
-            signed or submitted yet.
-            {prepared.txHash && (
-              <span className="block break-all">Prepared hash: {prepared.txHash}</span>
-            )}
-          </p>
+        <ReviewPanel subject="Transaction" checks={prepared.checks}>
           {prepared.kind === "release" && (
-            <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+            <Alert tone="warning">
               Final payout: {prepared.escrow.balance} {prepared.escrow.assetName} to{" "}
               <span className="break-all font-mono text-xs">{prepared.escrow.roles.receiver}</span>,
               minus the Trustless Work fee. This cannot be undone.
-            </p>
+            </Alert>
           )}
-        </div>
+          <p className="text-xs text-slate-500">
+            Network: Stellar Testnet (applied by Fystack when signing).
+            {prepared.txHash && (
+              <span className="block break-all font-mono">Prepared hash {prepared.txHash}</span>
+            )}
+          </p>
+        </ReviewPanel>
       )}
 
-      {progress && (
-        <p role="status" className="text-sm text-slate-300">
-          {progress}
-          {resultHash && (
-            <a
-              href={explorerTxUrl(resultHash)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-2 font-mono text-xs text-blue-400 underline"
-            >
-              {resultHash.slice(0, 8)}…
-              <span className="sr-only"> (opens Stellar Expert)</span>
-            </a>
-          )}
-        </p>
-      )}
+      <ProgressLine
+        text={progress}
+        busy={busy}
+        hash={resultHash || undefined}
+      />
 
       <div className="flex flex-col gap-2 sm:flex-row">
         {phase === "review" && prepared ? (
           <>
-            <button
-              type="button"
+            <Button
+              variant={config.movesFunds ? "warning" : "success"}
               onClick={sign}
               disabled={!allChecksPass}
-              className={`flex-1 rounded-lg px-4 py-3 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                config.movesFunds ? "bg-amber-600 hover:bg-amber-500" : "bg-green-700 hover:bg-green-600"
-              }`}
+              className="flex-1"
             >
               Authorize & sign: {config.verb}
-            </button>
-            <button
-              type="button"
-              onClick={reset}
-              className="rounded-lg border border-slate-700 px-4 py-3 font-semibold hover:bg-slate-800"
-            >
+            </Button>
+            <Button variant="secondary" onClick={reset}>
               Cancel
-            </button>
+            </Button>
           </>
         ) : (
-          <button
-            type="button"
-            onClick={prepare}
-            disabled={busy || !signer}
-            className="flex-1 rounded-lg bg-blue-600 px-4 py-3 font-semibold transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy ? "Working..." : `Prepare: ${config.title}`}
-          </button>
+          <Button onClick={prepare} loading={busy} disabled={!signer} className="flex-1">
+            {busy ? "Working…" : `Prepare: ${config.title}`}
+          </Button>
         )}
       </div>
     </div>

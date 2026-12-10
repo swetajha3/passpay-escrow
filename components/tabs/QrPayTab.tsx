@@ -23,9 +23,9 @@ import {
   signAndWaitForSubmission,
   validateWithFystack,
 } from "@/lib/escrow-signing";
-import { explorerTxUrl } from "@/lib/escrow-status";
 import type { FystackWallet, WalletBalance } from "@/lib/fystack-wallets";
 import { shortAddress } from "../CopyButton";
+import { Alert, Button, Card, Field, Icon, inputClass, ProgressLine, ReviewPanel } from "../ui";
 
 type Phase =
   | "idle"
@@ -71,8 +71,6 @@ function Countdown({ expiresAt, now }: { expiresAt: string; now: number }) {
   );
 }
 
-const inputClass =
-  "w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-sm text-white outline-none focus:border-blue-500 disabled:opacity-60";
 
 export function QrPayTab({
   wallets,
@@ -302,45 +300,35 @@ export function QrPayTab({
 
   return (
     <div className="space-y-6">
-      <section
-        aria-labelledby="qr-heading"
-        className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5"
+      <Card
+        id="qr"
+        icon="qr"
+        title="Pay a local QR"
+        description="Spend USDC at a local merchant: paste their QR, lock a 120-second quote, and pay. The merchant receives local currency via Gaian (sandbox)."
       >
-        <div>
-          <h2 id="qr-heading" className="text-lg font-semibold">
-            Pay a local QR
-          </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Spend USDC at a local merchant: paste their QR, lock a 120-second
-            quote, and pay. The merchant receives local currency via Gaian
-            (sandbox).
-          </p>
-        </div>
 
         {wallets.length === 0 && (
-          <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
-            Load your Fystack wallets in the Wallet tab to pay.
-          </p>
+          <Alert tone="warning">Load your Fystack wallets in the Wallet tab to pay.</Alert>
         )}
 
         {/* 1. QR input */}
         <div>
           <div className="mb-1 flex items-center justify-between gap-2">
-            <label htmlFor="qr-input" className="text-sm font-medium">
+            <label htmlFor="qr-input" className="text-sm font-medium text-slate-200">
               Merchant QR code
             </label>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setQrString(SAMPLE_VIETQR);
                 setParsed(null);
                 resetAfterQr();
               }}
               disabled={busy || phase === "review"}
-              className="rounded-lg border border-slate-600 px-3 py-1 text-xs hover:bg-slate-800 disabled:opacity-50"
             >
               Use Sample VietQR
-            </button>
+            </Button>
           </div>
           <textarea
             id="qr-input"
@@ -356,21 +344,23 @@ export function QrPayTab({
             disabled={busy || phase === "review"}
             className={`${inputClass} font-mono text-xs`}
           />
-          <button
-            type="button"
+          <Button
             onClick={readQr}
+            loading={phase === "parsing"}
             disabled={busy || phase === "review" || !qrString.trim()}
-            className="mt-2 w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-3 w-full"
           >
-            {phase === "parsing" ? "Reading QR..." : "Read QR"}
-          </button>
+            {phase === "parsing" ? "Reading QR…" : "Read QR"}
+          </Button>
         </div>
 
         {/* Merchant preview */}
         {parsed && (
-          <div className="rounded-lg bg-slate-800 p-4 text-sm">
-            <p className="text-xs uppercase tracking-wide text-slate-400">Merchant</p>
-            <p className="mt-1 text-lg font-semibold">
+          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-sm">
+            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-emerald-300">
+              <Icon name="check" className="h-3.5 w-3.5" /> Merchant verified by Gaian
+            </p>
+            <p className="mt-1 text-lg font-semibold text-white">
               {parsed.beneficiaryName || "Unnamed beneficiary"}
             </p>
             <dl className="mt-2 grid grid-cols-2 gap-2 text-slate-300">
@@ -400,10 +390,7 @@ export function QrPayTab({
         {parsed && wallets.length > 0 && (
           <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="qr-amount" className="mb-1 block text-sm font-medium">
-                  Amount ({parsed.currency || "local currency"})
-                </label>
+              <Field id="qr-amount" label={`Amount (${parsed.currency || "local currency"})`}>
                 <input
                   id="qr-amount"
                   value={amount}
@@ -416,11 +403,8 @@ export function QrPayTab({
                   placeholder="e.g. 25000"
                   className={inputClass}
                 />
-              </div>
-              <div>
-                <label htmlFor="qr-payer" className="mb-1 block text-sm font-medium">
-                  Pay from
-                </label>
+              </Field>
+              <Field id="qr-payer" label="Pay from">
                 <select
                   id="qr-payer"
                   value={payer?.id ?? ""}
@@ -438,33 +422,33 @@ export function QrPayTab({
                     </option>
                   ))}
                 </select>
-              </div>
+              </Field>
             </div>
             {payer && payerUsdc === null && (
-              <p className="text-xs text-amber-300">
-                This wallet has no USDC balance loaded. Refresh balances in the Wallet tab.
-              </p>
+              <Alert tone="warning">
+                No USDC balance loaded for this wallet. Refresh balances in the Wallet tab.
+              </Alert>
             )}
-            <button
-              type="button"
+            <Button
               onClick={getQuote}
+              loading={phase === "quoting"}
               disabled={busy || phase === "review" || !payer}
-              className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full"
             >
-              {phase === "quoting" ? "Getting quote..." : quote ? "Refresh quote" : "Get quote"}
-            </button>
+              {phase === "quoting" ? "Getting quote…" : quote ? "Refresh quote" : "Get quote"}
+            </Button>
           </div>
         )}
 
         {/* 120-second quote box */}
         {quote && (
-          <div className="space-y-2 rounded-lg border border-slate-700 bg-slate-950 p-4">
+          <div className="space-y-2 rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold">Quote</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-indigo-300">You pay</h3>
               <Countdown expiresAt={quote.expiresAt} now={now} />
             </div>
-            <p className="text-2xl font-bold">
-              {quote.settlementAmount} {quote.settlementCurrency}
+            <p className="text-3xl font-bold tracking-tight text-white">
+              {quote.settlementAmount} <span className="text-lg text-slate-400">{quote.settlementCurrency}</span>
             </p>
             <p className="text-sm text-slate-400">
               Merchant receives {quote.fiatAmount} {quote.fiatCurrency} · Rate{" "}
@@ -472,85 +456,71 @@ export function QrPayTab({
               {quote.protocolFeeUsd && ` · Fee $${quote.protocolFeeUsd}`}
             </p>
             {quoteExpired && phase !== "review" && (
-              <p role="alert" className="text-sm text-red-300">
-                This quote expired. Get a new quote to continue.
-              </p>
+              <Alert tone="error">This quote expired. Get a new quote to continue.</Alert>
             )}
             {phase !== "review" && !tracker && (
-              <button
-                type="button"
+              <Button
                 onClick={placeAndReview}
+                loading={phase === "ordering"}
                 disabled={busy || quoteExpired}
-                className="mt-2 w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-2 w-full"
               >
-                {phase === "ordering" ? "Preparing..." : "Place order & review payment"}
-              </button>
+                {phase === "ordering" ? "Preparing…" : "Place order & review payment"}
+              </Button>
             )}
           </div>
         )}
 
         {/* Payment review */}
         {order && checks.length > 0 && phase === "review" && (
-          <div className="space-y-3 rounded-lg border border-slate-700 bg-slate-950 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className={`font-semibold ${allChecksPass ? "text-green-400" : "text-red-400"}`}>
-                {allChecksPass ? "Payment review: all checks passed" : "Payment review: checks FAILED. Do not pay."}
-              </h3>
-              <Countdown expiresAt={order.expiresAt} now={now} />
-            </div>
-            <ul className="space-y-1 text-sm">
-              {checks.map((check) => (
-                <li key={check.label} className="flex gap-2">
-                  <span aria-hidden="true" className={check.ok ? "text-green-400" : "text-red-400"}>
-                    {check.ok ? "✓" : "✗"}
-                  </span>
-                  <span>
-                    {check.label}
-                    <span className="sr-only">{check.ok ? " passed" : " failed"}</span>
-                    {check.detail && (
-                      <span className="ml-1 break-all font-mono text-xs text-slate-400">
-                        ({check.detail})
-                      </span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
-              You pay {order.settlementAmount} USDC to Gaian&apos;s deposit address{" "}
-              <span className="break-all font-mono text-xs">{order.depositAddress}</span>{" "}
+          <ReviewPanel
+            subject="Payment"
+            checks={checks}
+            aside={<Countdown expiresAt={order.expiresAt} now={now} />}
+          >
+            <Alert tone="warning">
+              You pay <strong>{order.settlementAmount} USDC</strong> to Gaian&apos;s deposit
+              address <span className="break-all font-mono text-xs">{order.depositAddress}</span>{" "}
               (memo {order.memo ?? "—"}). Gaian pays the merchant {quote?.fiatAmount}{" "}
               {quote?.fiatCurrency}. This cannot be undone.
-            </p>
+            </Alert>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <button
-                type="button"
+              <Button
+                variant="warning"
                 onClick={pay}
                 disabled={!allChecksPass || orderExpired}
-                className="flex-1 rounded-lg bg-amber-600 px-4 py-3 font-semibold transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex-1"
               >
                 {orderExpired ? "Order expired" : "Authorize & pay"}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
                 onClick={() => {
                   setOrder(null);
                   setChecks([]);
                   setQuote(null);
                   setPhase("idle");
                 }}
-                className="rounded-lg border border-slate-700 px-4 py-3 font-semibold hover:bg-slate-800"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
-          </div>
+          </ReviewPanel>
         )}
 
         {/* Order & verification tracker */}
         {tracker && (
-          <div className="space-y-3 rounded-lg border border-slate-700 bg-slate-950 p-4" aria-live="polite">
-            <h3 className="font-semibold">Payment status</h3>
+          <div
+            className={`space-y-4 rounded-xl border p-4 ${
+              tracker.stage === "completed"
+                ? "border-emerald-500/40 bg-emerald-500/5"
+                : tracker.stage === "failed"
+                  ? "border-red-500/40 bg-red-500/5"
+                  : "border-slate-800 bg-slate-950/60"
+            }`}
+            aria-live="polite"
+          >
+            <h3 className="font-semibold text-white">Payment status</h3>
             <ol className="grid grid-cols-3 gap-2 text-center text-xs">
               {stages.map((stage, index) => {
                 const current = tracker.stage === "failed" ? -1 : stages.indexOf(tracker.stage);
@@ -560,68 +530,40 @@ export function QrPayTab({
                   <li
                     key={stage}
                     aria-current={active ? "step" : undefined}
-                    className={`rounded-lg border px-2 py-2 ${
+                    className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 ${
                       done
-                        ? "border-green-600/50 bg-green-600/10 text-green-200"
+                        ? "border-emerald-600/50 bg-emerald-600/10 text-emerald-200"
                         : active
                           ? "border-blue-500 bg-blue-500/10 text-blue-200"
-                          : "border-slate-700 text-slate-400"
+                          : "border-slate-800 text-slate-500"
                     }`}
                   >
-                    {done ? "✓ " : ""}
+                    {done && <Icon name="check" className="h-3.5 w-3.5" />}
                     {stage === "verifying" ? "Verifying" : stage === "processing" ? "Processing" : "Completed"}
                   </li>
                 );
               })}
             </ol>
-            <p
-              role={tracker.stage === "failed" ? "alert" : "status"}
-              className={`text-sm ${
-                tracker.stage === "completed"
-                  ? "text-green-300"
-                  : tracker.stage === "failed"
-                    ? "text-red-300"
-                    : "text-slate-300"
-              }`}
-            >
-              {tracker.label}
-            </p>
-            <p className="text-xs text-slate-400">
-              Order {order?.orderId} ·{" "}
-              <a
-                href={explorerTxUrl(tracker.hash)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono text-blue-400 underline"
-              >
-                {tracker.hash.slice(0, 8)}…
-                <span className="sr-only"> (opens Stellar Expert)</span>
-              </a>
-            </p>
+            {tracker.stage === "completed" ? (
+              <Alert tone="success">{tracker.label}</Alert>
+            ) : tracker.stage === "failed" ? (
+              <Alert tone="error">{tracker.label}</Alert>
+            ) : (
+              <ProgressLine text={tracker.label} busy={phase === "tracking"} />
+            )}
+            <ProgressLine text={`Order ${order?.orderId ?? ""} · transaction`} hash={tracker.hash} />
             {phase === "finished" && (
-              <button
-                type="button"
-                onClick={startOver}
-                className="w-full rounded-lg border border-slate-700 px-4 py-3 font-semibold hover:bg-slate-800"
-              >
+              <Button variant="secondary" onClick={startOver} className="w-full">
                 Pay another QR
-              </button>
+              </Button>
             )}
           </div>
         )}
 
-        {progress && (
-          <p role="status" className="text-sm text-slate-300">
-            {progress}
-          </p>
-        )}
+        <ProgressLine text={progress} busy={busy} />
 
-        {error && (
-          <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
-            {error}
-          </p>
-        )}
-      </section>
+        {error && <Alert tone="error">{error}</Alert>}
+      </Card>
     </div>
   );
 }

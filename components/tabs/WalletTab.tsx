@@ -10,6 +10,7 @@ import {
   type WalletBalance,
 } from "@/lib/fystack-wallets";
 import { CopyButton, shortAddress } from "../CopyButton";
+import { Alert, Button, Card, Field, Icon, inputClass, ProgressLine } from "../ui";
 
 const ACTIVE_WALLET_KEY = "passpay-active-fystack-wallet";
 
@@ -194,105 +195,122 @@ export function WalletTab({
     storeWalletId(id);
   }
 
+  const steps = [
+    { icon: "key" as const, title: "Sign in", text: "Passkey, no seed phrase" },
+    { icon: "shield" as const, title: "Protect", text: "USDC waits in escrow" },
+    { icon: "qr" as const, title: "Spend", text: "Pay a local QR" },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Passkey smart wallet */}
-      <section
-        aria-labelledby="passkey-heading"
-        className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5"
-      >
-        <div>
-          <h2 id="passkey-heading" className="text-lg font-semibold">
-            Passkey Wallet
-          </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Seedless sign-in with Windows Hello, Face ID or fingerprint. No
-            seed phrase, no extension, no XLM needed upfront.
-          </p>
-        </div>
+      {/* How it works */}
+      <ol className="grid grid-cols-3 gap-2" aria-label="How PassPay works">
+        {steps.map((step, index) => (
+          <li
+            key={step.title}
+            className="rounded-2xl border border-slate-800 bg-slate-900/50 p-3 text-center sm:p-4"
+          >
+            <span className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-300">
+              <Icon name={step.icon} className="h-4 w-4" />
+            </span>
+            <p className="text-sm font-semibold text-white">
+              <span className="sr-only">Step {index + 1}: </span>
+              {step.title}
+            </p>
+            <p className="mt-0.5 text-xs text-slate-400">{step.text}</p>
+          </li>
+        ))}
+      </ol>
 
+      {/* Passkey smart wallet */}
+      <Card
+        id="passkey"
+        icon="key"
+        title="Passkey Wallet"
+        description="Seedless sign-in with Windows Hello, Face ID or fingerprint. No seed phrase, no extension, no XLM needed upfront."
+        action={
+          passkeyAddress ? (
+            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300">
+              Connected
+            </span>
+          ) : undefined
+        }
+      >
         {passkeyAddress ? (
-          <div className="rounded-lg bg-slate-800 p-4">
+          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium">Smart wallet (contract)</p>
+              <p className="text-sm font-medium text-slate-200">Smart wallet address</p>
               <CopyButton value={passkeyAddress} label="passkey wallet address" />
             </div>
-            <p className="mt-2 break-all font-mono text-xs text-green-400">
+            <p className="mt-2 break-all font-mono text-xs text-emerald-300">
               {passkeyAddress}
             </p>
           </div>
         ) : (
-          <div>
-            <label htmlFor="passkey-name" className="mb-2 block text-sm font-medium">
-              Your name (for a new wallet)
-            </label>
+          <Field id="passkey-name" label="Your name" hint="Used to label the passkey on this device.">
             <input
               id="passkey-name"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter your name"
+              placeholder="e.g. Alex"
               autoComplete="name"
-              className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
+              className={inputClass}
             />
-          </div>
+          </Field>
         )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={createWallet}
-            disabled={passkeyBusy || !!passkeyAddress}
-            className="rounded-lg bg-blue-600 px-4 py-3 font-semibold transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {passkeyBusy ? "Please wait..." : "Create Passkey Wallet"}
-          </button>
-          <button
-            type="button"
+          {!passkeyAddress && (
+            <Button onClick={createWallet} loading={passkeyBusy}>
+              Create Passkey Wallet
+            </Button>
+          )}
+          <Button
+            variant="secondary"
             onClick={signIn}
             disabled={passkeyBusy}
-            className="rounded-lg border border-slate-700 px-4 py-3 font-semibold transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className={passkeyAddress ? "sm:col-span-2" : ""}
           >
-            Sign In with Passkey
-          </button>
+            {passkeyAddress ? "Reconnect with Passkey" : "Sign In with Passkey"}
+          </Button>
         </div>
 
-        {passkeyStatus && (
-          <p role="status" className="text-sm text-slate-300">
-            {passkeyStatus}
-          </p>
-        )}
-      </section>
+        <ProgressLine text={passkeyStatus} busy={passkeyBusy} />
+      </Card>
 
       {/* Fystack MPC custody */}
-      <section
-        aria-labelledby="fystack-heading"
-        className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5"
+      <Card
+        id="fystack"
+        icon="lock"
+        title="Fystack MPC Wallets"
+        description="Hold and move USDC for escrow and QR payments. Keys are split across MPC nodes, so no private key is ever exposed. The active wallet appears in the top bar."
       >
-        <div>
-          <h2 id="fystack-heading" className="text-lg font-semibold">
-            Fystack MPC Wallets
-          </h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Hold and move USDC for escrow and QR payments. Keys are split
-            across MPC nodes; no private key is ever exposed. The active
-            wallet is shown in the top bar.
-          </p>
-        </div>
+        {needsLogin && (
+          <Alert tone="warning">
+            <p>
+              You are not logged in to Fystack.{" "}
+              <a href="/fystack-connect" className="font-semibold underline">
+                Log in
+              </a>{" "}
+              and then load your wallets.
+            </p>
+          </Alert>
+        )}
 
         {wallets.length > 0 && (
           <fieldset className="space-y-2">
-            <legend className="mb-2 text-sm font-medium">Active wallet</legend>
+            <legend className="mb-2 text-sm font-medium text-slate-200">Active wallet</legend>
             {wallets.map((wallet) => {
               const balance = balances[wallet.address];
               const selected = wallet.id === activeWalletId;
               return (
                 <label
                   key={wallet.id}
-                  className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-400 ${
                     selected
-                      ? "border-blue-500 bg-blue-500/10"
-                      : "border-slate-700 hover:bg-slate-800"
+                      ? "border-blue-500/70 bg-blue-500/10"
+                      : "border-slate-800 bg-slate-950/40 hover:border-slate-700"
                   }`}
                 >
                   <input
@@ -301,10 +319,12 @@ export function WalletTab({
                     value={wallet.id}
                     checked={selected}
                     onChange={() => selectWallet(wallet.id)}
-                    className="mt-1"
+                    className="h-4 w-4 accent-blue-500"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium">{wallet.name}</span>
+                    <span className="block truncate text-sm font-medium text-white">
+                      {wallet.name}
+                    </span>
                     <span
                       className="block font-mono text-xs text-slate-400"
                       title={wallet.address}
@@ -312,18 +332,18 @@ export function WalletTab({
                       {shortAddress(wallet.address)}
                     </span>
                   </span>
-                  <span className="text-right text-xs">
-                    <span className="block font-semibold text-white">
+                  <span className="text-right">
+                    <span className="block text-sm font-semibold text-white">
                       {balance
                         ? balance.usdc !== null
-                          ? `${balance.usdc} USDC`
-                          : "No USDC trustline"
+                          ? `${Number(balance.usdc).toLocaleString(undefined, { maximumFractionDigits: 4 })} USDC`
+                          : "No USDC"
                         : "…"}
                     </span>
-                    <span className="block text-slate-400">
+                    <span className="block text-xs text-slate-500">
                       {balance
                         ? balance.activated
-                          ? `${balance.xlm} XLM`
+                          ? `${Number(balance.xlm).toLocaleString(undefined, { maximumFractionDigits: 2 })} XLM`
                           : "Not activated"
                         : ""}
                     </span>
@@ -335,51 +355,36 @@ export function WalletTab({
         )}
 
         {activeWallet && (
-          <div className="space-y-2 rounded-lg bg-slate-800 p-4">
+          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium">
+              <p className="text-sm font-medium text-slate-200">
                 Deposit address · {activeWallet.name}
               </p>
-              <CopyButton
-                value={activeWallet.address}
-                label="Fystack deposit address"
-              />
+              <CopyButton value={activeWallet.address} label="Fystack deposit address" />
             </div>
-            <p className="break-all font-mono text-xs text-green-400">
+            <p className="mt-2 break-all font-mono text-xs text-emerald-300">
               {activeWallet.address}
             </p>
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={loadWallets}
-            disabled={fystackBusy}
-            className="rounded-lg bg-emerald-600 px-4 py-3 font-semibold transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {fystackBusy
-              ? "Loading..."
-              : wallets.length
-                ? "Refresh wallets & balances"
-                : "Load my Fystack wallets"}
-          </button>
+          <Button variant="success" onClick={loadWallets} loading={fystackBusy}>
+            {wallets.length ? "Refresh wallets & balances" : "Load my Fystack wallets"}
+          </Button>
           <a
             href="/fystack-connect"
-            className={`rounded-lg border px-4 py-3 text-center font-semibold transition hover:bg-slate-800 ${
-              needsLogin ? "border-amber-500 text-amber-300" : "border-slate-700"
-            }`}
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 font-semibold text-slate-100 transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           >
             Log in to Fystack
           </a>
         </div>
 
-        {fystackStatus && (
-          <p role="status" className="text-sm text-slate-300">
-            {fystackStatus}
-          </p>
-        )}
-      </section>
+        <ProgressLine
+          text={needsLogin ? "" : fystackStatus}
+          busy={fystackBusy}
+        />
+      </Card>
     </div>
   );
 }

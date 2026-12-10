@@ -172,19 +172,19 @@ export default function FystackConnectPage() {
   }
 
   return (
-    <main className="mx-auto max-w-xl space-y-8 p-8">
-      <Link href="/" className="inline-block text-sm text-blue-500 underline">
+    <main className="mx-auto min-h-screen max-w-xl space-y-8 bg-slate-950 px-4 py-8 text-slate-100 sm:p-8">
+      <Link href="/" className="inline-block text-sm text-blue-400 underline">
         ← Back to PassPay
       </Link>
       <section>
         <h1 className="mb-2 text-2xl font-semibold">Connect Fystack</h1>
-        <p className="mb-6 text-sm text-gray-600">
+        <p className="mb-6 text-sm text-slate-400">
           Connect your self-hosted Fystack testnet account.
         </p>
 
         <form onSubmit={connect} className="space-y-4">
           <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-medium">
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-200">
               Email
             </label>
             <input
@@ -194,12 +194,12 @@ export default function FystackConnectPage() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded border p-3"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-1 block text-sm font-medium">
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-200">
               Password
             </label>
             <input
@@ -209,14 +209,14 @@ export default function FystackConnectPage() {
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded border p-3"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="rounded bg-black px-5 py-3 text-white disabled:opacity-50"
+            className="min-h-12 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
           >
             {loading ? "Connecting..." : "Connect wallet"}
           </button>
@@ -229,16 +229,16 @@ export default function FystackConnectPage() {
             <h2 className="mb-3 text-lg font-semibold">Your Fystack wallets</h2>
             <ul className="space-y-3">
               {wallets.map((wallet, index) => (
-                <li key={wallet.id ?? index} className="rounded border p-4 text-sm">
+                <li key={wallet.id ?? index} className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-sm">
                   <p className="font-medium">{wallet.name ?? "Wallet"}</p>
-                  <p className="break-all text-gray-600">
+                  <p className="break-all text-slate-400">
                     {wallet.address ?? "Address not provided"}
                   </p>
-                  <p className="text-gray-500">
+                  <p className="text-slate-400">
                     {wallet.chain ?? "Chain not specified"}
                   </p>
                   {wallet.id && (
-                    <p className="mt-1 break-all text-gray-500">
+                    <p className="mt-1 break-all text-slate-400">
                       ID: {wallet.id}
                     </p>
                   )}
@@ -247,9 +247,9 @@ export default function FystackConnectPage() {
             </ul>
           </section>
 
-          <section className="border-t pt-6">
+          <section className="border-t border-slate-800 pt-6">
             <h2 className="mb-2 text-lg font-semibold">USDC Trustline</h2>
-            <p className="mb-4 text-sm text-gray-600">
+            <p className="mb-4 text-sm text-slate-400">
               Enable your selected Stellar wallet to receive Testnet USDC.
             </p>
 
@@ -257,18 +257,18 @@ export default function FystackConnectPage() {
               type="button"
               onClick={addUsdcTrustline}
               disabled={loading || !selectedWalletId}
-              className="rounded bg-green-700 px-5 py-3 text-white disabled:opacity-50"
+              className="min-h-12 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
             >
               {loading ? "Processing..." : "Add USDC trustline"}
             </button>
           </section>
 
-          <section className="border-t pt-6">
+          <section className="border-t border-slate-800 pt-6">
             <h2 className="mb-4 text-lg font-semibold">Send XLM</h2>
 
             <form onSubmit={sendPayment} className="space-y-4">
               <div>
-                <label htmlFor="wallet" className="mb-1 block text-sm font-medium">
+                <label htmlFor="wallet" className="mb-1.5 block text-sm font-medium text-slate-200">
                   Pay from
                 </label>
                 <select
@@ -276,7 +276,7 @@ export default function FystackConnectPage() {
                   required
                   value={selectedWalletId}
                   onChange={(event) => setSelectedWalletId(event.target.value)}
-                  className="w-full rounded border p-3"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
                 >
                   <option value="">Select a wallet</option>
                   {wallets.filter((wallet) => wallet.id).map((wallet) => (
@@ -288,7 +288,7 @@ export default function FystackConnectPage() {
               </div>
 
               <div>
-                <label htmlFor="recipient" className="mb-1 block text-sm font-medium">
+                <label htmlFor="recipient" className="mb-1.5 block text-sm font-medium text-slate-200">
                   Recipient Stellar address
                 </label>
                 <input
@@ -297,12 +297,12 @@ export default function FystackConnectPage() {
                   value={recipient}
                   onChange={(event) => setRecipient(event.target.value)}
                   placeholder="G..."
-                  className="w-full rounded border p-3"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
                 />
               </div>
 
               <div>
-                <label htmlFor="amount" className="mb-1 block text-sm font-medium">
+                <label htmlFor="amount" className="mb-1.5 block text-sm font-medium text-slate-200">
                   Amount (XLM)
                 </label>
                 <input
@@ -314,12 +314,12 @@ export default function FystackConnectPage() {
                   value={amount}
                   onChange={(event) => setAmount(event.target.value)}
                   placeholder="0.1"
-                  className="w-full rounded border p-3"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
                 />
               </div>
 
               <div>
-                <label htmlFor="memo" className="mb-1 block text-sm font-medium">
+                <label htmlFor="memo" className="mb-1.5 block text-sm font-medium text-slate-200">
                   Memo (optional)
                 </label>
                 <input
@@ -327,14 +327,14 @@ export default function FystackConnectPage() {
                   value={memo}
                   onChange={(event) => setMemo(event.target.value)}
                   maxLength={28}
-                  className="w-full rounded border p-3"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-3 text-sm text-white placeholder:text-slate-500 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading || !selectedWalletId}
-                className="rounded bg-blue-700 px-5 py-3 text-white disabled:opacity-50"
+                className="min-h-12 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
               >
                 {loading ? "Processing..." : "Review and send XLM"}
               </button>
@@ -344,7 +344,7 @@ export default function FystackConnectPage() {
       )}
 
       {message && (
-        <p role="status" className="break-words rounded border p-4 text-sm">
+        <p role="status" className="break-words rounded-xl border border-slate-800 bg-slate-900/70 p-4 text-sm text-slate-200">
           {message}
         </p>
       )}

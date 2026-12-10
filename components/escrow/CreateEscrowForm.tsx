@@ -17,13 +17,10 @@ import {
   validateWithFystack,
   waitFor,
 } from "@/lib/escrow-signing";
-import {
-  explorerTxUrl,
-  fetchEscrowSummary,
-  type EscrowSummary,
-} from "@/lib/escrow-status";
+import { fetchEscrowSummary, type EscrowSummary } from "@/lib/escrow-status";
 import type { FystackWallet } from "@/lib/fystack-wallets";
 import { shortAddress } from "../CopyButton";
+import { Alert, Button, Field, inputClass, ProgressLine, ReviewPanel } from "../ui";
 
 type Phase = "edit" | "preparing" | "review" | "signing" | "confirming";
 
@@ -34,28 +31,6 @@ type Prepared = {
   contractId: string;
   checks: InspectionCheck[];
 };
-
-const inputClass =
-  "w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-sm text-white outline-none focus:border-blue-500 disabled:opacity-60";
-
-function Field({
-  id,
-  label,
-  children,
-}: {
-  id: string;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
-        {label}
-      </label>
-      {children}
-    </div>
-  );
-}
 
 export function CreateEscrowForm({
   wallets,
@@ -211,9 +186,7 @@ export function CreateEscrowForm({
 
   if (wallets.length === 0) {
     return (
-      <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
-        Load your Fystack wallets in the Wallet tab to create an escrow.
-      </p>
+      <Alert tone="warning">Load your Fystack wallets in the Wallet tab to create an escrow.</Alert>
     );
   }
 
@@ -264,15 +237,10 @@ export function CreateEscrowForm({
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Roles</h3>
-        <button
-          type="button"
-          onClick={applyDemoRoles}
-          disabled={locked}
-          className="rounded-lg border border-slate-600 px-3 py-2 text-sm hover:bg-slate-800 disabled:opacity-50"
-        >
+        <h3 className="text-sm font-semibold text-slate-200">Roles</h3>
+        <Button variant="secondary" size="sm" onClick={applyDemoRoles} disabled={locked}>
           Use Demo Roles
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -298,99 +266,46 @@ export function CreateEscrowForm({
         ))}
       </div>
 
-      <p className="text-xs text-slate-400">
+      <p className="rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs text-slate-400">
         Stellar Testnet · Single release · USDC · Your wallet is the approver,
         release signer and platform.
       </p>
 
       {problems.length > 0 && (
-        <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
+        <Alert tone="error">
           {problems.map((p) => (
             <p key={p}>{p}</p>
           ))}
-        </div>
+        </Alert>
       )}
 
       {prepared && (
-        <div className="space-y-3 rounded-lg border border-slate-700 bg-slate-950 p-4">
-          <h4 className={`font-semibold ${allChecksPass ? "text-green-400" : "text-red-400"}`}>
-            {allChecksPass
-              ? "Deployment review: all checks passed"
-              : "Deployment review: checks FAILED. Do not sign."}
-          </h4>
+        <ReviewPanel subject="Deployment" checks={prepared.checks}>
           <p className="break-all text-xs text-slate-400">
             New escrow contract: <span className="font-mono">{prepared.contractId}</span>
           </p>
-          <ul className="space-y-1 text-sm">
-            {prepared.checks.map((check) => (
-              <li key={check.label} className="flex gap-2">
-                <span aria-hidden="true" className={check.ok ? "text-green-400" : "text-red-400"}>
-                  {check.ok ? "✓" : "✗"}
-                </span>
-                <span>
-                  {check.label}
-                  <span className="sr-only">{check.ok ? " passed" : " failed"}</span>
-                  {check.detail && (
-                    <span className="ml-1 break-all font-mono text-xs text-slate-400">
-                      ({check.detail})
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-slate-400">
-            Deploying moves no USDC; funding is the next step. Not signed or
-            submitted yet.
+          <p className="text-xs text-slate-500">
+            Deploying moves no USDC; funding is the next step.
           </p>
-        </div>
+        </ReviewPanel>
       )}
 
-      {progress && (
-        <p role="status" className="break-all text-sm text-slate-300">
-          {progress}
-          {resultHash && (
-            <a
-              href={explorerTxUrl(resultHash)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-2 font-mono text-xs text-blue-400 underline"
-            >
-              {resultHash.slice(0, 8)}…
-              <span className="sr-only"> (opens Stellar Expert)</span>
-            </a>
-          )}
-        </p>
-      )}
+      <ProgressLine text={progress} busy={busy} hash={resultHash || undefined} />
 
       <div className="flex flex-col gap-2 sm:flex-row">
         {phase === "review" && prepared ? (
           <>
-            <button
-              type="button"
-              onClick={sign}
-              disabled={!allChecksPass}
-              className="flex-1 rounded-lg bg-green-700 px-4 py-3 font-semibold transition hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-50"
-            >
+            <Button variant="success" onClick={sign} disabled={!allChecksPass} className="flex-1">
               Authorize & sign: Deploy escrow
-            </button>
-            <button
-              type="button"
-              onClick={backToEdit}
-              className="rounded-lg border border-slate-700 px-4 py-3 font-semibold hover:bg-slate-800"
-            >
+            </Button>
+            <Button variant="secondary" onClick={backToEdit}>
               Edit
-            </button>
+            </Button>
           </>
         ) : (
-          <button
-            type="button"
-            onClick={prepare}
-            disabled={busy || !sender}
-            className="flex-1 rounded-lg bg-indigo-600 px-4 py-3 font-semibold transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {busy ? "Working..." : "Prepare escrow deployment"}
-          </button>
+          <Button onClick={prepare} loading={busy} disabled={!sender} className="flex-1">
+            {busy ? "Working…" : "Prepare escrow deployment"}
+          </Button>
         )}
       </div>
     </div>

@@ -16,7 +16,7 @@ function Badge({
   children: React.ReactNode;
 }) {
   const tones = {
-    green: "border-green-500/40 bg-green-500/10 text-green-300",
+    green: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
     amber: "border-amber-500/40 bg-amber-500/10 text-amber-300",
     red: "border-red-500/40 bg-red-500/10 text-red-300",
     blue: "border-blue-500/40 bg-blue-500/10 text-blue-300",
@@ -47,7 +47,7 @@ function Stepper({ escrow }: { escrow: EscrowSummary }) {
         aria-valuenow={completed}
       >
         <div
-          className="h-full rounded-full bg-green-500 transition-all"
+          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all"
           style={{ width: `${(completed / ESCROW_STEPS.length) * 100}%` }}
         />
       </div>
@@ -62,7 +62,7 @@ function Stepper({ escrow }: { escrow: EscrowSummary }) {
               aria-current={isCurrent ? "step" : undefined}
               className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm sm:flex-col sm:text-center ${
                 isDone
-                  ? "border-green-600/50 bg-green-600/10 text-green-200"
+                  ? "border-emerald-600/50 bg-emerald-600/10 text-emerald-200"
                   : isCurrent
                     ? "border-blue-500 bg-blue-500/10 text-blue-200"
                     : "border-slate-700 text-slate-400"
@@ -72,7 +72,7 @@ function Stepper({ escrow }: { escrow: EscrowSummary }) {
                 aria-hidden="true"
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                   isDone
-                    ? "bg-green-500 text-slate-950"
+                    ? "bg-emerald-500 text-slate-950"
                     : isCurrent
                       ? "bg-blue-500 text-white"
                       : "bg-slate-700 text-slate-300"
@@ -139,13 +139,13 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
       <Stepper escrow={escrow} />
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-lg bg-slate-800 p-4">
+        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
           <p className="text-xs text-slate-400">Escrow amount</p>
           <p className="text-xl font-bold">
             {escrow.amount} {escrow.assetName}
           </p>
         </div>
-        <div className="rounded-lg bg-slate-800 p-4">
+        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
           <p className="text-xs text-slate-400">Held in escrow now</p>
           <p className="text-xl font-bold">
             {escrow.balance} {escrow.assetName}
@@ -154,7 +154,7 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
       </div>
 
       {escrow.milestones.map((milestone, index) => (
-        <div key={index} className="rounded-lg border border-slate-800 p-4 text-sm">
+        <div key={index} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm">
           <p className="font-medium">
             Milestone {index}: {milestone.description || "Untitled"}
           </p>
@@ -168,7 +168,7 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
         </div>
       ))}
 
-      <details className="rounded-lg border border-slate-800 p-4">
+      <details className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
         <summary className="cursor-pointer text-sm font-medium">Roles</summary>
         <dl className="mt-2 divide-y divide-slate-800">
           <RoleRow label="Receiver" addresses={[escrow.roles.receiver].filter(Boolean)} />
@@ -190,7 +190,7 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
             {escrow.events.map((event) => (
               <li
                 key={`${event.kind}-${event.txHash}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-800 px-3 py-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm"
               >
                 <span>
                   {event.label}

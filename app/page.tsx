@@ -11,11 +11,12 @@ import { WalletTab } from "@/components/tabs/WalletTab";
 import { EscrowTab } from "@/components/tabs/EscrowTab";
 import type { FystackWallet, WalletBalance } from "@/lib/fystack-wallets";
 import { QrPayTab } from "@/components/tabs/QrPayTab";
+import { Icon } from "@/components/ui";
 
 const TABS = [
-  { id: "wallet", label: "Wallet" },
-  { id: "escrow", label: "Send & Escrow" },
-  { id: "pay", label: "Pay Local QR" },
+  { id: "wallet", label: "Wallet", icon: "wallet" },
+  { id: "escrow", label: "Send & Escrow", icon: "shield" },
+  { id: "pay", label: "Pay Local QR", icon: "qr" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -67,17 +68,15 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
       <TopBar
         passkeyAddress={passkeyAddress}
         fystackAddress={activeWallet?.address ?? ""}
-      />
-
-      <main className="mx-auto max-w-3xl px-4 pb-24 pt-4">
+      >
         <div
           role="tablist"
           aria-label="PassPay sections"
-          className="mb-6 grid grid-cols-3 gap-1 rounded-xl bg-slate-900 p-1"
+          className="grid grid-cols-3 gap-1 rounded-2xl border border-slate-800 bg-slate-900/80 p-1"
         >
           {TABS.map((tab, index) => {
             const selected = tab.id === activeTab;
@@ -95,17 +94,21 @@ export default function Home() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => selectTab(tab.id)}
                 onKeyDown={(event) => onTabKeyDown(event, index)}
-                className={`rounded-lg px-2 py-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 ${
+                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 sm:flex-row sm:gap-2 sm:text-sm ${
                   selected
-                    ? "bg-blue-600 text-white"
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-900/40"
                     : "text-slate-400 hover:bg-slate-800 hover:text-white"
                 }`}
               >
+                <Icon name={tab.icon} className="h-4 w-4" />
                 {tab.label}
               </button>
             );
           })}
         </div>
+      </TopBar>
+
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-6">
 
         {/* Panels stay mounted so in-progress state survives tab switches. */}
         <div
@@ -148,6 +151,11 @@ export default function Home() {
           />
         </div>
       </main>
+
+      <footer className="border-t border-slate-800/80 px-4 py-6 text-center text-xs text-slate-500">
+        Stellar Testnet and sandbox services only. No real funds. Every
+        transaction is reviewed before you sign it.
+      </footer>
     </div>
   );
 }
