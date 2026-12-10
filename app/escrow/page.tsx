@@ -747,7 +747,7 @@ Continue?`,
 
 <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
   <h2 className="text-xl font-semibold">
-    Service Provider Wallet
+    2. Service Provider Wallet
   </h2>
 
   <label className="block text-sm font-medium">
@@ -780,7 +780,7 @@ Continue?`,
 
 
       <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
-        <h2 className="text-xl font-semibold">2. Escrow Details</h2>
+        <h2 className="text-xl font-semibold">3. Escrow Details</h2>
 
         <div>
           <label className="mb-1 block text-sm">Escrow title</label>
@@ -869,7 +869,7 @@ Continue?`,
       </section>
 
       <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
-        <h2 className="text-xl font-semibold">3. Fund Escrow</h2>
+        <h2 className="text-xl font-semibold">4. Fund Escrow</h2>
 
 
         <p className="text-sm text-slate-400">
@@ -903,7 +903,7 @@ Continue?`,
 
       <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
         <h2 className="text-xl font-semibold">
-          4. Milestone Review
+          5. Milestone Review
         </h2>
 
         <p className="text-sm text-slate-400">
@@ -929,9 +929,37 @@ Continue?`,
         </button>
       </section>
 
+      <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
+        <h2 className="text-xl font-semibold">
+          6. Milestone Approval
+        </h2>
+
+        <p className="text-sm text-slate-400">
+          The sender/approver wallet will prepare an approval transaction
+          for milestone 0.
+        </p>
+
+        <p className="break-all text-sm text-slate-400">
+          Approver: {selectedWallet?.address ?? "Not selected"}
+        </p>
+
+        <button
+          type="button"
+          onClick={prepareApproval}
+          disabled={
+            loading ||
+            !selectedWallet?.id ||
+            !contractId.trim()
+          }
+          className="w-full rounded-lg bg-indigo-600 px-5 py-3 font-semibold disabled:opacity-50"
+        >
+          {loading ? "Processing..." : "Prepare milestone approval"}
+        </button>
+      </section>
+
       <section className="space-y-4 rounded-xl border border-amber-700 bg-slate-900 p-5">
         <h2 className="text-xl font-semibold">
-          6. Release Escrow Funds
+          7. Release Escrow Funds
         </h2>
 
         <p className="text-sm text-slate-400">
@@ -958,39 +986,10 @@ Continue?`,
       </section>
 
 
-      <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
-        <h2 className="text-xl font-semibold">
-          5. Milestone Approval
-        </h2>
-
-        <p className="text-sm text-slate-400">
-          The sender/approver wallet will prepare an approval transaction
-          for milestone 0.
-        </p>
-
-        <p className="break-all text-sm text-slate-400">
-          Approver: {selectedWallet?.address ?? "Not selected"}
-        </p>
-
-        <button
-          type="button"
-          onClick={prepareApproval}
-          disabled={
-            loading ||
-            !selectedWallet?.id ||
-            !contractId.trim()
-          }
-          className="w-full rounded-lg bg-indigo-600 px-5 py-3 font-semibold disabled:opacity-50"
-        >
-          {loading ? "Processing..." : "Prepare milestone approval"}
-        </button>
-      </section>
-
-
 
       {unsignedXdr && (
         <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
-          <h2 className="text-xl font-semibold">4. Transaction Review</h2>
+          <h2 className="text-xl font-semibold">Transaction Review</h2>
 
 {inspection && (
   <div className="space-y-2 rounded-lg border border-slate-700 bg-slate-950 p-4">
@@ -1010,6 +1009,9 @@ Continue?`,
       <div key={index} className="text-sm">
         <p>Operation: {operation.type}</p>
         <p>Function: {operation.functionName ?? "N/A"}</p>
+        <p className="break-all">
+          Contract: {operation.contractAddress ?? "N/A"}
+        </p>
       </div>
     ))}
   </div>
@@ -1071,7 +1073,7 @@ Continue?`,
 
       {signingId && (
         <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
-          <h2 className="text-xl font-semibold">5. Signing Status</h2>
+          <h2 className="text-xl font-semibold">Signing Status</h2>
 
           <p className="text-sm text-slate-400">
   Transaction type:{" "}
@@ -1081,7 +1083,9 @@ Continue?`,
       ? "Milestone status update"
       : transactionKind === "approve"
         ? "Milestone approval"
-        : "Deployment"}
+        : transactionKind === "release"
+          ? "Escrow fund release"
+          : "Deployment"}
 </p>
 
           <p className="break-all text-sm text-slate-400">
