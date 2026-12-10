@@ -5,7 +5,39 @@ import {
   Networks,
   Transaction,
   Address,
+  scValToNative,
+  xdr,
 } from "@stellar/stellar-sdk";
+
+// Convert decoded contract arguments into JSON-safe values for review:
+// bigint -> decimal string, bytes -> hex, with a depth limit.
+function toJsonSafe(value: unknown, depth = 0): unknown {
+  if (depth > 6) return "…";
+  if (typeof value === "bigint") return value.toString();
+  if (value instanceof Uint8Array) {
+    return `0x${Buffer.from(value).toString("hex")}`;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => toJsonSafe(item, depth + 1));
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        toJsonSafe(item, depth + 1),
+      ]),
+    );
+  }
+  return value;
+}
+
+function decodeArg(arg: xdr.ScVal): unknown {
+  try {
+    return toJsonSafe(scValToNative(arg));
+  } catch {
+    return { undecoded: arg.switch().name };
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -39,7 +71,8 @@ export async function POST(request: NextRequest) {
         type: string;
         hostFunctionType?: string;
         functionName?: string;
-contractAddress?: string;
+        contractAddress?: string;
+        args?: unknown[];
         authEntries: number;
         credentials: string[];
       } = {
@@ -67,6 +100,7 @@ contractAddress?: string;
           details.contractAddress = Address.fromScAddress(
             hostFunction.invokeContract().contractAddress(),
           ).toString();
+          details.args = hostFunction.invokeContract().args().map(decodeArg);
         }
       }
 

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { summarizeEscrow, type EscrowSummary } from "@/lib/escrow-status";
+import { fetchEscrowSummary, type EscrowSummary } from "@/lib/escrow-status";
+import type { FystackWallet } from "@/lib/fystack-wallets";
 import { EscrowStatusPanel } from "../escrow/EscrowStatusPanel";
+import { EscrowActions } from "../escrow/EscrowActions";
 
 // The demo escrow from the first end-to-end run (already released).
 const DEFAULT_CONTRACT_ID =
@@ -10,7 +12,7 @@ const DEFAULT_CONTRACT_ID =
 
 const CONTRACT_ID_PATTERN = /^C[A-Z2-7]{55}$/;
 
-export function EscrowTab() {
+export function EscrowTab({ wallets }: { wallets: FystackWallet[] }) {
   const [contractId, setContractId] = useState(DEFAULT_CONTRACT_ID);
   const [escrow, setEscrow] = useState<EscrowSummary | null>(null);
   const [loading, setLoading] = useState(false);
@@ -28,17 +30,7 @@ export function EscrowTab() {
     setError("");
 
     try {
-      const response = await fetch(
-        `/api/trustless-work/diagnose?contractId=${encodeURIComponent(id)}`,
-        { cache: "no-store" },
-      );
-      const json = await response.json();
-
-      if (!response.ok || json.success !== true) {
-        throw new Error(json.error || "Could not load the escrow.");
-      }
-
-      setEscrow(summarizeEscrow(json));
+      setEscrow(await fetchEscrowSummary(id));
     } catch (err) {
       setEscrow(null);
       setError(err instanceof Error ? err.message : "Could not load the escrow.");
@@ -55,12 +47,11 @@ export function EscrowTab() {
       >
         <div>
           <h2 id="escrow-status-heading" className="text-lg font-semibold">
-            Escrow Status
+            Escrow
           </h2>
           <p className="mt-1 text-sm text-slate-400">
             Funds wait in a non-custodial Stellar escrow and unlock only when
-            the milestone is approved. Read-only: checking status moves no
-            funds.
+            the milestone is approved. Checking status is read-only.
           </p>
         </div>
 
@@ -72,7 +63,10 @@ export function EscrowTab() {
             <input
               id="escrow-contract-id"
               value={contractId}
-              onChange={(e) => setContractId(e.target.value)}
+              onChange={(e) => {
+                setContractId(e.target.value);
+                setEscrow(null);
+              }}
               placeholder="C..."
               spellCheck={false}
               className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 font-mono text-xs text-white outline-none focus:border-blue-500"
@@ -94,14 +88,24 @@ export function EscrowTab() {
           </p>
         )}
 
-        {escrow && <EscrowStatusPanel escrow={escrow} />}
+        {escrow && (
+          <>
+            <EscrowActions
+              key={escrow.contractId}
+              escrow={escrow}
+              wallets={wallets}
+              onEscrowUpdated={setEscrow}
+            />
+            <EscrowStatusPanel escrow={escrow} />
+          </>
+        )}
       </section>
 
       <section className="space-y-3 rounded-xl border border-dashed border-slate-700 bg-slate-900 p-5">
-        <h2 className="text-lg font-semibold">Create & manage escrow</h2>
+        <h2 className="text-lg font-semibold">Create a new escrow</h2>
         <p className="text-sm text-slate-400">
-          Creating, funding, approving and releasing move into this tab next.
-          Until then, use the working escrow page.
+          The create form with &quot;Use Demo Roles&quot; moves into this tab
+          next. Until then, use the escrow page to deploy.
         </p>
         <a
           href="/escrow"

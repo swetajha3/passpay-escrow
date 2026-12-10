@@ -153,6 +153,23 @@ export function summarizeEscrow(json: any): EscrowSummary {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+/** Fetches fresh escrow state from our read-only diagnose route. */
+export async function fetchEscrowSummary(
+  contractId: string,
+): Promise<EscrowSummary> {
+  const response = await fetch(
+    `/api/trustless-work/diagnose?contractId=${encodeURIComponent(contractId)}`,
+    { cache: "no-store" },
+  );
+  const json = await response.json().catch(() => ({}));
+
+  if (!response.ok || json.success !== true) {
+    throw new Error(json.error || "Could not load the escrow.");
+  }
+
+  return summarizeEscrow(json);
+}
+
 export function explorerTxUrl(hash: string) {
   return `https://stellar.expert/explorer/testnet/tx/${hash}`;
 }

@@ -132,7 +132,7 @@ export default function Home() {
           aria-labelledby="tab-escrow"
           hidden={activeTab !== "escrow"}
         >
-          <EscrowTab />
+          <EscrowTab wallets={wallets} />
         </div>
 
         <div
