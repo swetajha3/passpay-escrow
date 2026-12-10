@@ -4,6 +4,7 @@ import {
   TransactionBuilder,
   Networks,
   Transaction,
+  Address,
 } from "@stellar/stellar-sdk";
 
 export async function POST(request: NextRequest) {
@@ -38,6 +39,7 @@ export async function POST(request: NextRequest) {
         type: string;
         hostFunctionType?: string;
         functionName?: string;
+contractAddress?: string;
         authEntries: number;
         credentials: string[];
       } = {
@@ -60,6 +62,11 @@ export async function POST(request: NextRequest) {
         ) {
           details.functionName =
             hostFunction.invokeContract().functionName().toString();
+          // contractAddress() returns a raw xdr.ScAddress; Address converts
+          // it to the human-readable C... StrKey form.
+          details.contractAddress = Address.fromScAddress(
+            hostFunction.invokeContract().contractAddress(),
+          ).toString();
         }
       }
 

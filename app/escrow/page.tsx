@@ -45,6 +45,7 @@ const [serviceProviderWalletId, setServiceProviderWalletId] = useState("");
 
   const [unsignedXdr, setUnsignedXdr] = useState("");
   const [transactionHash, setTransactionHash] = useState("");
+const [inspection, setInspection] = useState<any>(null);
   const [contractId, setContractId] = useState(EXISTING_CONTRACT_ID);
   const [signingId, setSigningId] = useState("");
 
@@ -66,6 +67,7 @@ const serviceProviderWallet = wallets.find(
 );
   function resetTransaction(kind: TransactionKind) {
     setUnsignedXdr("");
+setInspection(null);
     setTransactionHash("");
     setSigningId("");
     setValidation("");
@@ -145,6 +147,27 @@ const serviceProviderWallet = wallets.find(
 
     setValidation("Transaction validated successfully.");
   }
+
+
+  async function inspectTransaction(xdr: string) {
+    const response = await fetch("/api/trustless-work/inspect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ unsignedXdr: xdr }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.success !== true) {
+      throw new Error(
+        result.error || "Transaction inspection failed.",
+      );
+    }
+
+    setInspection(result);
+    return result;
+  }
+
 
   async function deployAndValidate() {
     if (!selectedWallet?.id || !selectedWallet.address) {
@@ -446,6 +469,85 @@ async function prepareMilestoneForReview() {
   }
 
 
+  async function prepareRelease() {
+    if (!contractId.trim()) {
+      setMessage("Enter the escrow contract ID.");
+      return;
+    }
+
+    if (!selectedWallet?.id || !selectedWallet.address) {
+      setMessage("Select the release signer wallet first.");
+      return;
+    }
+
+    setLoading(true);
+    setMessage("Preparing escrow release transaction...");
+    resetTransaction("release");
+
+    try {
+      const response = await fetch("/api/trustless-work/release", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contractId: contractId.trim(),
+          releaseSigner: selectedWallet.address,
+        }),
+      });
+
+      const json = await response.json();
+
+      if (!response.ok || json.success === false) {
+        throw new Error(
+          json.error || "Could not prepare release transaction.",
+        );
+      }
+
+      if (!json.unsignedXdr) {
+        throw new Error("Trustless Work did not return unsigned XDR.");
+      }
+
+    
+      setUnsignedXdr(json.unsignedXdr);
+      setTransactionHash(json.txHash ?? "");
+
+      await validateTransaction(selectedWallet, json.unsignedXdr);
+
+      const inspected = await inspectTransaction(json.unsignedXdr);
+
+     if (
+  inspected.network !== "Stellar Testnet" ||
+  inspected.operationCount !== 1 ||
+  inspected.operations?.[0]?.type !== "invokeHostFunction" ||
+  inspected.operations?.[0]?.functionName !== "release_funds" ||
+  inspected.operations?.[0]?.contractAddress !== contractId.trim()
+) {
+        setValidation("");
+        setInspection(null);
+       throw new Error(
+  `Release inspection mismatch: network=${inspected.network}, operationCount=${inspected.operationCount}, operationType=${inspected.operations?.[0]?.type}, function=${inspected.operations?.[0]?.functionName}, contractAddress=${inspected.operations?.[0]?.contractAddress}, expectedContract=${contractId.trim()}`,
+);
+      }
+
+      setMessage(
+        "Release transaction prepared and validated. Inspect before signing.",
+      );
+    } catch (error) {
+      // Never leave a release transaction signable unless it was
+      // both validated and inspected successfully.
+      setValidation("");
+      setInspection(null);
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Release transaction preparation failed.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+
+
   async function signEscrow() {
     const signingWallet =
       transactionKind === "milestone-status"
@@ -465,14 +567,17 @@ async function prepareMilestoneForReview() {
       return;
     }
 
-    const action =
-      transactionKind === "fund"
-        ? "FUND this escrow. This transaction will transfer USDC from your selected wallet to the escrow contract."
-        : transactionKind === "milestone-status"
-          ? "MARK milestone 0 as For Review. This updates the escrow milestone using the service-provider wallet."
-          : transactionKind === "approve"
-  ? "APPROVE milestone 0. This records your approval as the escrow approver."
-  : "DEPLOY this escrow contract on Stellar Testnet.";
+    
+const action =
+  transactionKind === "fund"
+    ? "FUND this escrow. This transaction will transfer USDC from your selected wallet to the escrow contract."
+    : transactionKind === "milestone-status"
+      ? "MARK milestone 0 as For Review. This updates the escrow milestone using the service-provider wallet."
+      : transactionKind === "approve"
+        ? "APPROVE milestone 0. This records your approval as the escrow approver."
+        : transactionKind === "release"
+          ? "RELEASE the escrow funds to the configured receiver. This is the final payout and cannot be treated as a milestone update."
+          : "DEPLOY this escrow contract on Stellar Testnet.";
 
     const confirmed = window.confirm(
       `You are about to authorize an MPC signature and submit this transaction.
@@ -824,6 +929,34 @@ Continue?`,
         </button>
       </section>
 
+      <section className="space-y-4 rounded-xl border border-amber-700 bg-slate-900 p-5">
+        <h2 className="text-xl font-semibold">
+          6. Release Escrow Funds
+        </h2>
+
+        <p className="text-sm text-slate-400">
+          Prepare the final release transaction after all milestones
+          have been approved.
+        </p>
+
+        <p className="break-all text-sm text-slate-400">
+          Release signer: {selectedWallet?.address ?? "Not selected"}
+        </p>
+
+        <button
+          type="button"
+          onClick={prepareRelease}
+          disabled={
+            loading ||
+            !selectedWallet?.id ||
+            !contractId.trim()
+          }
+          className="w-full rounded-lg bg-amber-600 px-5 py-3 font-semibold disabled:opacity-50"
+        >
+          {loading ? "Processing..." : "Prepare escrow release"}
+        </button>
+      </section>
+
 
       <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
         <h2 className="text-xl font-semibold">
@@ -859,15 +992,41 @@ Continue?`,
         <section className="space-y-4 rounded-xl border border-slate-700 bg-slate-900 p-5">
           <h2 className="text-xl font-semibold">4. Transaction Review</h2>
 
+{inspection && (
+  <div className="space-y-2 rounded-lg border border-slate-700 bg-slate-950 p-4">
+    <h3 className="font-semibold text-green-400">
+      Transaction inspection passed
+    </h3>
+    <p className="text-sm">
+      Network: {inspection.network}
+    </p>
+    <p className="text-sm">
+      Source account: {inspection.sourceAccount}
+    </p>
+    <p className="text-sm">
+      Operation count: {inspection.operationCount}
+    </p>
+    {inspection.operations?.map((operation: any, index: number) => (
+      <div key={index} className="text-sm">
+        <p>Operation: {operation.type}</p>
+        <p>Function: {operation.functionName ?? "N/A"}</p>
+      </div>
+    ))}
+  </div>
+)}
+
+
           <p className="text-sm font-medium text-blue-400">
   Transaction type:{" "}
   {transactionKind === "fund"
     ? "Escrow funding"
     : transactionKind === "milestone-status"
       ? "Milestone status update"
-      : transactionKind === "approve"
+            : transactionKind === "approve"
         ? "Milestone approval"
-        : "Escrow deployment"}
+        : transactionKind === "release"
+          ? "Escrow fund release"
+          : "Escrow deployment"}
 </p>
 
           {validation && (
@@ -891,9 +1050,11 @@ Continue?`,
     ? "This transaction will transfer the specified USDC amount from your selected wallet into the escrow contract if you authorize signing."
     : transactionKind === "milestone-status"
       ? "This transaction will mark milestone 0 as For Review using the selected service-provider wallet if you authorize signing."
-      : transactionKind === "approve"
+           : transactionKind === "approve"
         ? "This transaction will approve milestone 0 using the selected approver wallet if you authorize signing."
-        : "This transaction will deploy the escrow contract if you authorize signing."}
+        : transactionKind === "release"
+          ? "This transaction will release the escrow funds to the configured receiver if you authorize signing."
+          : "This transaction will deploy the escrow contract if you authorize signing."}
   {" "}It has not been submitted yet.
 </p>
 
