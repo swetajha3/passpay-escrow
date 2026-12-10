@@ -1,6 +1,10 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { TransactionBuilder, Networks } from "@stellar/stellar-sdk";
+import {
+  TransactionBuilder,
+  Networks,
+  Transaction,
+} from "@stellar/stellar-sdk";
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,41 +17,50 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const transaction = TransactionBuilder.fromXDR(
+    const parsed = TransactionBuilder.fromXDR(
       unsignedXdr,
       process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE ||
         Networks.TESTNET,
     );
 
-    const envelope = transaction.toEnvelope();
-    const envelopeType = envelope.switch().name;
-
-    if (envelopeType !== "envelopeTypeTx") {
+    if (!(parsed instanceof Transaction)) {
       return NextResponse.json(
         {
-          error: "Expected a regular transaction, not a fee-bump transaction",
-          envelopeType,
+          error: "Expected a regular transaction, not a fee-bump transaction.",
         },
         { status: 400 },
       );
     }
 
-    const regularTransaction = transaction as import("@stellar/stellar-sdk").Transaction;
-
-    const operations = regularTransaction.operations.map((operation, index) => {
-      const details = {
+    const operations = parsed.operations.map((operation, index) => {
+      const details: {
+        index: number;
+        type: string;
+        hostFunctionType?: string;
+        functionName?: string;
+        authEntries: number;
+        credentials: string[];
+      } = {
         index,
         type: operation.type,
         authEntries: 0,
-        credentials: [] as string[],
+        credentials: [],
       };
 
       if (operation.type === "invokeHostFunction") {
-        const authEntries = operation.auth ?? [];
-        details.authEntries = authEntries.length;
-        details.credentials = authEntries.map(
-          (entry) => entry.credentials().switch().name,
+        const hostFunction = operation.func;
+        details.hostFunctionType = hostFunction.switch().name;
+        details.authEntries = operation.auth?.length ?? 0;
+        details.credentials = (operation.auth ?? []).map(
+          (entry: any) => entry.credentials().switch().name,
         );
+
+        if (
+          details.hostFunctionType === "hostFunctionTypeInvokeContract"
+        ) {
+          details.functionName =
+            hostFunction.invokeContract().functionName().toString();
+        }
       }
 
       return details;
@@ -56,10 +69,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       network: "Stellar Testnet",
-      envelopeType,
-      sourceAccount: regularTransaction.source,
-      fee: regularTransaction.fee,
-      sequence: regularTransaction.sequence,
+      envelopeType: "envelopeTypeTx",
+      sourceAccount: parsed.source,
+      fee: parsed.fee,
+      sequence: parsed.sequence,
       operationCount: operations.length,
       operations,
       readOnly: true,
