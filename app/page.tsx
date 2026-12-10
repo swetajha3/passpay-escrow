@@ -10,7 +10,7 @@ import { TopBar } from "@/components/TopBar";
 import { WalletTab } from "@/components/tabs/WalletTab";
 import { EscrowTab } from "@/components/tabs/EscrowTab";
 import type { FystackWallet, WalletBalance } from "@/lib/fystack-wallets";
-import { ComingSoonTab } from "@/components/tabs/ComingSoonTab";
+import { QrPayTab } from "@/components/tabs/QrPayTab";
 
 const TABS = [
   { id: "wallet", label: "Wallet" },
@@ -141,9 +141,10 @@ export default function Home() {
           aria-labelledby="tab-pay"
           hidden={activeTab !== "pay"}
         >
-          <ComingSoonTab
-            title="Pay Local QR"
-            description="Scan or paste a merchant QR (VietQR sandbox sample), get a 120-second quote, and pay with USDC. Built in Step 3, once the Gaian sandbox is reachable."
+          <QrPayTab
+            wallets={wallets}
+            activeWalletId={activeWalletId}
+            balances={balances}
           />
         </div>
       </main>

@@ -56,6 +56,51 @@ function sign(secret: string, message: string): string {
     .replace(/\//g, "_");
 }
 
+/** One response shape for our /api/gaian/* routes. */
+export type GaianRouteBody = {
+  success: boolean;
+  gaianRequestId: string;
+  data?: unknown;
+  error?: { code: string; message: string };
+};
+
+/**
+ * Normalises Gaian's envelopes. Payment endpoints return
+ * { success, requestId, data } or { success: false, error: { code, message } };
+ * auth/gateway errors return a flat { message }.
+ */
+export function normalizeGaianResponse(result: GaianResponse): {
+  status: number;
+  body: GaianRouteBody;
+} {
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const raw: any = result.body ?? {};
+  const ok = result.ok && raw.success !== false;
+
+  if (ok) {
+    return {
+      status: result.status,
+      body: { success: true, gaianRequestId: result.requestId, data: raw.data },
+    };
+  }
+
+  const code =
+    typeof raw.error?.code === "string" ? raw.error.code : `HTTP_${result.status}`;
+  const message =
+    (typeof raw.error?.message === "string" && raw.error.message) ||
+    (typeof raw.message === "string" && raw.message) ||
+    "Gaian request failed.";
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+
+  return {
+    status: result.ok ? 502 : result.status,
+    body: { success: false, gaianRequestId: result.requestId, error: { code, message } },
+  };
+}
+
+/** Safe identifiers for Gaian path segments (quote/order IDs). */
+export const GAIAN_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+
 export async function gaianRequest<T = unknown>(
   method: "GET" | "POST",
   path: string,

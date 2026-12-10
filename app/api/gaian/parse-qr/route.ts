@@ -1,6 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { gaianRequest } from "@/lib/gaian";
+import { gaianRequest, normalizeGaianResponse } from "@/lib/gaian";
 
 // Read-only: asks Gaian to decode a payment QR string. Moves no funds.
 export async function POST(request: NextRequest) {
@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
 
     if (!qrString || qrString.length > 1024) {
       return NextResponse.json(
-        { success: false, error: "A valid qrString is required." },
+        { success: false, error: { code: "INVALID_REQUEST", message: "A valid qrString is required." } },
         { status: 400 },
       );
     }
@@ -25,38 +25,17 @@ export async function POST(request: NextRequest) {
     const result = await gaianRequest("POST", "/api/v2/parseQr", {
       body: { qrString, country },
     });
+    const { status, body: out } = normalizeGaianResponse(result);
 
-    if (!result.ok) {
-      console.error(
-        "Gaian parseQr error:",
-        result.status,
-        result.requestId,
-        JSON.stringify(result.body),
-      );
+    if (!out.success) {
+      console.error("Gaian parseQr error:", status, result.requestId, out.error?.code);
     }
 
-    return NextResponse.json(
-      {
-        success: result.ok,
-        gaianRequestId: result.requestId,
-        ...(result.ok
-          ? { result: result.body }
-          : { error: "Gaian could not parse the QR code.", gaian: result.body }),
-        readOnly: true,
-      },
-      { status: result.ok ? 200 : result.status },
-    );
+    return NextResponse.json({ ...out, readOnly: true }, { status });
   } catch (error) {
     console.error("Gaian parseQr route error:", error);
-
     return NextResponse.json(
-      {
-        success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Could not reach Gaian.",
-      },
+      { success: false, error: { code: "GAIAN_UNREACHABLE", message: "Could not reach Gaian." } },
       { status: 502 },
     );
   }

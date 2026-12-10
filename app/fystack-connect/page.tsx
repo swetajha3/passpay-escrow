@@ -1,5 +1,6 @@
-﻿"use client";
+"use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 type Wallet = {
@@ -172,9 +173,9 @@ export default function FystackConnectPage() {
 
   return (
     <main className="mx-auto max-w-xl space-y-8 p-8">
-      <a href="/" className="inline-block text-sm text-blue-500 underline">
+      <Link href="/" className="inline-block text-sm text-blue-500 underline">
         ← Back to PassPay
-      </a>
+      </Link>
       <section>
         <h1 className="mb-2 text-2xl font-semibold">Connect Fystack</h1>
         <p className="mb-6 text-sm text-gray-600">

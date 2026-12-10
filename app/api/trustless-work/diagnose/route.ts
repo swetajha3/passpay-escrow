@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error(
       "Escrow REST diagnostic error:",
-      JSON.stringify((error as any)?.body ?? error, null, 2),
+      JSON.stringify((error as { body?: unknown } | null)?.body ?? error, null, 2),
     );
 
     return NextResponse.json(

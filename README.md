@@ -21,7 +21,7 @@ PassPay is meant to feel like a normal checkout, not a crypto tool:
 | Trustless Work escrow: create → fund → mark complete → approve → release | ✅ **Verified end to end on testnet** |
 | Transaction review before every signature | ✅ Done |
 | Passkey smart wallet: create / sign in, fee-sponsored deploy | 🟡 Built; browser passkey prompt still being verified |
-| Gaian QR payments | 🟡 Signing client + QR parse route built; the Gaian sandbox currently returns HTTP 500 for every request, including invalid keys |
+| Gaian QR payments: parse QR → 120 s quote → order → review → sign → verify → status | 🟡 Built against Gaian's v2 docs; payment review tested with mock orders. **Not yet tested live:** the Gaian sandbox currently returns HTTP 500 for every request, including invalid keys |
 
 ### Verified testnet run
 
@@ -77,6 +77,17 @@ No transaction is signed automatically. Each escrow action follows the same path
    - **deploy:** 14 checks covering the deployer contract, amount, USDC asset, fee, every role and the milestone
 6. **Confirm.** A popup summarises the action, and only then is the MPC signature requested.
 7. **Verify on-chain.** "Submitted" isn't treated as success. The app waits until the escrow itself shows the change.
+
+**QR payments get the same treatment.** Before a Gaian payment can be signed, the review requires all of the following:
+- exactly one operation
+- sent from your wallet, with no operation-level source override
+- **testnet USDC from the Circle testnet issuer**, so a mainnet payment is always blocked
+- Gaian's deposit address
+- the exact quoted amount
+- Gaian's order memo
+- an order that hasn't expired
+
+Both a classic `payment` and a USDC contract `transfer` are accepted. Gaian's docs don't say which one the sandbox produces.
 
 The expected contract calls were confirmed against real testnet transactions:
 `fund_escrow`, `change_milestone_status`, `approve_milestones`, `release_funds`, and `tw_new_single_release_escrow` on the Trustless Work deployer.
@@ -164,7 +175,11 @@ npx eslint app components lib
    2. Review the 14 checks, sign, and wait for the deployment to be confirmed.
    3. Follow the **Next step** card through Fund → Mark complete (signed by the service provider) → Approve → Release, reviewing each transaction before signing.
    4. Watch the progress bar, status badges and transaction history update. Every entry links to Stellar Expert.
-3. **Pay Local QR tab:** coming next. It covers parsing the sample VietQR, a 120-second quote, placing an order, signing the payment, and tracking it.
+3. **Pay Local QR tab**
+   1. Click **Use Sample VietQR**, then **Read QR**, and check the merchant preview.
+   2. Enter the amount in local currency, choose the paying wallet (the escrow receiver works well), and click **Get quote**. A 120-second countdown starts.
+   3. Click **Place order & review payment**, check the ✓ list, then click **Authorize & pay**.
+   4. The tracker moves through Verifying → Processing → Completed.
 
 ---
 
@@ -180,10 +195,10 @@ app/
     fystack/*, fystack-balance Fystack wallets and testnet balances
     escrow/{validate,sign,sign-status}   Fystack MPC signing proxy
     trustless-work/*           deploy, fund, milestone-status, approve, release, diagnose, inspect
-    gaian/parse-qr             Gaian QR parsing (HMAC-signed)
+    gaian/parse-qr, quote, order, order/[id], verify   Gaian v2 (HMAC-signed)
 components/
   TopBar.tsx, CopyButton.tsx
-  tabs/WalletTab.tsx, tabs/EscrowTab.tsx
+  tabs/WalletTab.tsx, tabs/EscrowTab.tsx, tabs/QrPayTab.tsx
   escrow/CreateEscrowForm.tsx, escrow/EscrowActions.tsx, escrow/EscrowStatusPanel.tsx
 lib/
   escrow-status.ts    diagnose response → steps, badges, roles, history
@@ -191,6 +206,7 @@ lib/
   escrow-deploy.ts    create-form validation, payload, deployment verification
   escrow-signing.ts   shared validate → inspect → sign → wait helpers
   fystack-wallets.ts  wallet list and balances (browser)
+  gaian-payments.ts   QR/quote/order/verify calls and payment verification (browser)
   gaian.ts            Gaian HMAC client (server only)
   env.ts, types.ts    env validation (server only), shared types
 ```

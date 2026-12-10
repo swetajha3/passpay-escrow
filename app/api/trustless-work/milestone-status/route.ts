@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error(
       "Milestone status preparation error:",
-      JSON.stringify((error as any)?.body ?? error, null, 2),
+      JSON.stringify((error as { body?: unknown } | null)?.body ?? error, null, 2),
     );
 
     return NextResponse.json(

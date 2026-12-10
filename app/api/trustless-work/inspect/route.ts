@@ -73,21 +73,36 @@ export async function POST(request: NextRequest) {
         functionName?: string;
         contractAddress?: string;
         args?: unknown[];
+        /** Operation-level source override (null = transaction source). */
+        source: string | null;
+        destination?: string;
+        /** "native" or "CODE:ISSUER" */
+        asset?: string;
+        amount?: string;
         authEntries: number;
         credentials: string[];
       } = {
         index,
         type: operation.type,
+        source: operation.source ?? null,
         authEntries: 0,
         credentials: [],
       };
+
+      if (operation.type === "payment") {
+        details.destination = operation.destination;
+        details.asset = operation.asset.isNative()
+          ? "native"
+          : `${operation.asset.getCode()}:${operation.asset.getIssuer()}`;
+        details.amount = operation.amount;
+      }
 
       if (operation.type === "invokeHostFunction") {
         const hostFunction = operation.func;
         details.hostFunctionType = hostFunction.switch().name;
         details.authEntries = operation.auth?.length ?? 0;
         details.credentials = (operation.auth ?? []).map(
-          (entry: any) => entry.credentials().switch().name,
+          (entry) => entry.credentials().switch().name,
         );
 
         if (
@@ -116,6 +131,19 @@ export async function POST(request: NextRequest) {
       sequence: parsed.sequence,
       operationCount: operations.length,
       operations,
+      memo: {
+        type: parsed.memo.type,
+        // Text memos are decoded as UTF-8; hash/return memos as hex.
+        value:
+          parsed.memo.value == null
+            ? null
+            : typeof parsed.memo.value === "string"
+              ? parsed.memo.value
+              : Buffer.from(parsed.memo.value).toString(
+                  parsed.memo.type === "text" ? "utf8" : "hex",
+                ),
+      },
+      timeBounds: parsed.timeBounds ?? null,
       readOnly: true,
     });
   } catch (error) {
