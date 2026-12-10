@@ -16,6 +16,12 @@ import {
   type EscrowSummary,
 } from "@/lib/escrow-status";
 import type { FystackWallet } from "@/lib/fystack-wallets";
+import {
+  inspectXdr,
+  signAndWaitForSubmission,
+  validateWithFystack,
+  waitFor,
+} from "@/lib/escrow-signing";
 import { shortAddress } from "../CopyButton";
 
 type Phase =
@@ -35,13 +41,6 @@ type Prepared = {
   escrow: EscrowSummary;
 };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-function unwrap(data: any): any {
-  return data?.data?.data ?? data?.data ?? data;
-}
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const ROUTES: Record<EscrowActionKind, string> = {
   fund: "/api/trustless-work/fund",
@@ -162,27 +161,11 @@ export function EscrowActions({
 
       // 3. Fystack checks the wallet owns and can sign this transaction.
       setProgress("Validating with Fystack...");
-      const valRes = await fetch("/api/escrow/validate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ walletId: signer.id, unsignedXdr }),
-      });
-      const validation = unwrap(await valRes.json().catch(() => ({})));
-      if (!valRes.ok || validation?.valid !== true) {
-        throw new Error(validation?.error || "Fystack validation failed.");
-      }
+      await validateWithFystack(signer.id, unsignedXdr);
 
       // 4. Decode the transaction and compare it with what we expect.
       setProgress("Inspecting the transaction...");
-      const insRes = await fetch("/api/trustless-work/inspect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ unsignedXdr }),
-      });
-      const inspected = await insRes.json().catch(() => ({}));
-      if (!insRes.ok || inspected.success !== true) {
-        throw new Error(inspected.error || "Transaction inspection failed.");
-      }
+      const inspected = await inspectXdr(unsignedXdr);
 
       setPrepared({
         kind,
@@ -222,60 +205,27 @@ export function EscrowActions({
     setProblems([]);
 
     try {
-      setProgress("Requesting Fystack MPC signature...");
-      const signRes = await fetch("/api/escrow/sign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          walletId: prepared.signer.id,
-          unsignedXdr: prepared.unsignedXdr,
-        }),
-      });
-      let result = unwrap(await signRes.json().catch(() => ({})));
-      if (!signRes.ok || result?.status === "error") {
-        throw new Error(result?.error || "MPC signing failed.");
-      }
-
-      const requestId: string = result?.id ?? "";
-      let hash: string = result?.hash ?? "";
-
-      // Poll until the signed transaction is submitted (or fails).
-      for (let i = 0; result?.status !== "submitted" && i < 40; i++) {
-        if (!requestId) throw new Error("Fystack did not return a signing request ID.");
-        setProgress(`Waiting for MPC signature... (${result?.status ?? "pending"})`);
-        await sleep(3000);
-        const statusRes = await fetch(
-          `/api/escrow/sign-status?id=${encodeURIComponent(requestId)}`,
-          { cache: "no-store" },
-        );
-        result = unwrap(await statusRes.json().catch(() => ({})));
-        if (!statusRes.ok || result?.status === "error") {
-          throw new Error(result?.error || "Signing failed.");
-        }
-        hash = result?.hash || hash;
-      }
-
-      if (result?.status !== "submitted") {
-        throw new Error("Signing is taking too long. Check the status again shortly.");
-      }
-
+      const hash = await signAndWaitForSubmission(
+        prepared.signer.id,
+        prepared.unsignedXdr,
+        setProgress,
+      );
       setResultHash(hash);
 
       // "submitted" is not confirmation: wait for the escrow to change.
       setPhase("confirming");
-      for (let i = 0; i < 20; i++) {
-        setProgress("Submitted. Waiting for on-chain confirmation...");
-        await sleep(4000);
-        const fresh = await fetchEscrowSummary(prepared.escrow.contractId).catch(
-          () => null,
-        );
-        if (fresh?.done[action.step]) {
-          onEscrowUpdated(fresh);
-          setPrepared(null);
-          setPhase("done");
-          setProgress(`${action.title}: confirmed on-chain.`);
-          return;
-        }
+      setProgress("Submitted. Waiting for on-chain confirmation...");
+      const fresh = await waitFor(async () => {
+        const summary = await fetchEscrowSummary(prepared.escrow.contractId);
+        return summary.done[action.step] ? summary : null;
+      });
+
+      if (fresh) {
+        onEscrowUpdated(fresh);
+        setPrepared(null);
+        setPhase("done");
+        setProgress(`${action.title}: confirmed on-chain.`);
+        return;
       }
 
       setPhase("done");

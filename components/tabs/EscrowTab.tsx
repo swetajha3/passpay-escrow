@@ -5,6 +5,7 @@ import { fetchEscrowSummary, type EscrowSummary } from "@/lib/escrow-status";
 import type { FystackWallet } from "@/lib/fystack-wallets";
 import { EscrowStatusPanel } from "../escrow/EscrowStatusPanel";
 import { EscrowActions } from "../escrow/EscrowActions";
+import { CreateEscrowForm } from "../escrow/CreateEscrowForm";
 
 // The demo escrow from the first end-to-end run (already released).
 const DEFAULT_CONTRACT_ID =
@@ -12,7 +13,13 @@ const DEFAULT_CONTRACT_ID =
 
 const CONTRACT_ID_PATTERN = /^C[A-Z2-7]{55}$/;
 
-export function EscrowTab({ wallets }: { wallets: FystackWallet[] }) {
+export function EscrowTab({
+  wallets,
+  activeWalletId,
+}: {
+  wallets: FystackWallet[];
+  activeWalletId: string;
+}) {
   const [contractId, setContractId] = useState(DEFAULT_CONTRACT_ID);
   const [escrow, setEscrow] = useState<EscrowSummary | null>(null);
   const [loading, setLoading] = useState(false);
@@ -101,18 +108,28 @@ export function EscrowTab({ wallets }: { wallets: FystackWallet[] }) {
         )}
       </section>
 
-      <section className="space-y-3 rounded-xl border border-dashed border-slate-700 bg-slate-900 p-5">
-        <h2 className="text-lg font-semibold">Create a new escrow</h2>
-        <p className="text-sm text-slate-400">
-          The create form with &quot;Use Demo Roles&quot; moves into this tab
-          next. Until then, use the escrow page to deploy.
-        </p>
-        <a
-          href="/escrow"
-          className="inline-block rounded-lg border border-slate-700 px-4 py-3 text-sm font-semibold transition hover:bg-slate-800"
-        >
-          Open escrow page
-        </a>
+      <section
+        aria-labelledby="create-escrow-heading"
+        className="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-5"
+      >
+        <div>
+          <h2 id="create-escrow-heading" className="text-lg font-semibold">
+            Create a new escrow
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Deploy a single-release USDC escrow. After it is deployed it
+            appears above, ready to fund.
+          </p>
+        </div>
+        <CreateEscrowForm
+          wallets={wallets}
+          activeWalletId={activeWalletId}
+          onDeployed={(deployed) => {
+            setContractId(deployed.contractId);
+            setEscrow(deployed);
+            setError("");
+          }}
+        />
       </section>
     </div>
   );
