@@ -1,198 +1,148 @@
-
 "use client";
 
-import { useState } from "react";
-import { passkeyKit } from "@/lib/passkey";
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from "react";
+import { TopBar } from "@/components/TopBar";
+import { WalletTab } from "@/components/tabs/WalletTab";
+import { ComingSoonTab } from "@/components/tabs/ComingSoonTab";
+
+const TABS = [
+  { id: "wallet", label: "Wallet" },
+  { id: "escrow", label: "Send & Escrow" },
+  { id: "pay", label: "Pay Local QR" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+type FystackInfo = { address: string; xlm: string; usdc: string | null };
+
+const DEFAULT_TAB: TabId = "wallet";
+
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+function readTabFromHash(): TabId {
+  const fromHash = window.location.hash.slice(1);
+  return TABS.some((tab) => tab.id === fromHash)
+    ? (fromHash as TabId)
+    : DEFAULT_TAB;
+}
 
 export default function Home() {
-  const [username, setUsername] = useState("");
-  const [status, setStatus] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [walletAddress, setWalletAddress] = useState("");
-  const [fystackAddress, setFystackAddress] = useState("");
-const [fystackBalance, setFystackBalance] = useState("");
+  // The selected tab lives in the URL hash so a refresh keeps your place.
+  const activeTab = useSyncExternalStore(
+    subscribeToHash,
+    readTabFromHash,
+    () => DEFAULT_TAB,
+  );
+  const [passkeyAddress, setPasskeyAddress] = useState("");
+  const [fystack, setFystack] = useState<FystackInfo | null>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-async function fetchFystackBalance() {
-  try {
-    setStatus("Fetching Fystack wallet balance...");
-
-    const response = await fetch("/api/fystack-balance");
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "Could not fetch balance.");
-    }
-
-    setFystackAddress(result.address);
-    setFystackBalance(result.balance);
-    setStatus("Fystack balance updated!");
-  } catch (error) {
-    setStatus(
-      error instanceof Error ? error.message : "Balance fetch failed."
-    );
+  function selectTab(id: TabId) {
+    history.replaceState(null, "", `#${id}`);
+    // replaceState does not fire hashchange, so notify subscribers.
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
   }
-}
 
-  async function reconnectWallet() {
-  try {
-    setLoading(true);
-    setStatus("Reconnecting to your wallet...");
-
-    const wallet = await passkeyKit.connectWallet();
-
-    setWalletAddress(wallet.contractId);
-    setStatus("Wallet reconnected successfully!");
-  } catch (error) {
-    console.error(error);
-    setStatus(
-      error instanceof Error ? error.message : "Could not reconnect wallet."
-    );
-  } finally {
-    setLoading(false);
-  }
-}
-
-  async function createWallet() {
-    if (!username.trim()) {
-      setStatus("Please enter your name first.");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setStatus("Creating your passkey...");
-
-      // 1. Create a passkey and prepare the wallet deployment.
-      const created = await passkeyKit.createWallet(
-        "PassPay",
-        username.trim()
-      );
-
-      setStatus("Deploying your wallet...");
-
-      // 2. Send the signed transaction to our server.
-      const response = await fetch("/api/wallet", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          signedTx: created.signedTx,
-        }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || "Wallet deployment failed.");
-      }
-
-      // 3. Confirm that the wallet was deployed successfully.
-      await passkeyKit.confirmWalletCreation(created, result.hash);
-
-      // 4. Connect to the newly created wallet.
-      const wallet = await passkeyKit.connectWallet();
-
-      setWalletAddress(wallet.contractId);
-      localStorage.setItem("passpay-key-id", created.keyIdBase64);
-      setStatus("Your wallet is ready!");
-    } catch (error) {
-      console.error(error);
-
-      setStatus(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong."
-      );
-    } finally {
-      setLoading(false);
-    }
+  // Arrow-key navigation between tabs (WAI-ARIA tabs pattern).
+  function onTabKeyDown(event: KeyboardEvent, index: number) {
+    const offset =
+      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!offset) return;
+    event.preventDefault();
+    const next = (index + offset + TABS.length) % TABS.length;
+    selectTab(TABS[next].id);
+    tabRefs.current[next]?.focus();
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-6 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
-        <h1 className="text-3xl font-bold tracking-tight">
-          PassPay
-        </h1>
+    <div className="min-h-screen bg-slate-950 text-white">
+      <TopBar
+        passkeyAddress={passkeyAddress}
+        fystackAddress={fystack?.address ?? ""}
+      />
 
-        <p className="mt-2 text-slate-400">
-          Cross-border payments, protected by escrow.
-        </p>
-
-        <div className="mt-10">
-          <label className="mb-2 block text-sm font-medium">
-            Your name
-          </label>
-
-          <input
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Enter your name"
-            className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-500"
-          />
-
-          <button
-            onClick={createWallet}
-            disabled={loading}
-            className="mt-5 w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {loading ? "Please wait..." : "Create Passkey Wallet"}
-          </button>
-          <button
-  onClick={reconnectWallet}
-  disabled={loading}
-  className="mt-3 w-full rounded-lg border border-slate-700 px-4 py-3 font-semibold transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
->
-  Reconnect Existing Wallet
-</button>
-<button
-  onClick={fetchFystackBalance}
-  disabled={loading}
-  className="mt-3 w-full rounded-lg bg-emerald-600 px-4 py-3 font-semibold transition hover:bg-emerald-500 disabled:opacity-50"
->
-  Fetch Fystack Balance
-</button>
-
-          {status && (
-            <p className="mt-5 text-sm text-slate-300">
-              {status}
-            </p>
-          )}
-
-          {fystackAddress && (
-  <div className="mt-5 break-all rounded-lg bg-slate-800 p-4">
-    <p className="mb-2 text-sm font-semibold">
-      Fystack Stellar Wallet
-    </p>
-
-    <p className="text-xs text-green-400">
-      {fystackAddress}
-    </p>
-
-    <p className="mt-4 text-sm text-slate-400">
-      Available Balance
-    </p>
-
-    <p className="mt-1 text-2xl font-bold text-white">
-      {fystackBalance} XLM
-    </p>
-  </div>
-)}
-
-          {walletAddress && (
-            <div className="mt-5 break-all rounded-lg bg-slate-800 p-4">
-              <p className="mb-2 text-sm font-semibold">
-                Your Stellar Wallet Address
-              </p>
-              <p className="text-xs text-green-400">
-                {walletAddress}
-              </p>
-            </div>
-          )}
+      <main className="mx-auto max-w-3xl px-4 pb-24 pt-4">
+        <div
+          role="tablist"
+          aria-label="PassPay sections"
+          className="mb-6 grid grid-cols-3 gap-1 rounded-xl bg-slate-900 p-1"
+        >
+          {TABS.map((tab, index) => {
+            const selected = tab.id === activeTab;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[index] = el;
+                }}
+                id={`tab-${tab.id}`}
+                role="tab"
+                type="button"
+                aria-selected={selected}
+                aria-controls={`panel-${tab.id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => selectTab(tab.id)}
+                onKeyDown={(event) => onTabKeyDown(event, index)}
+                className={`rounded-lg px-2 py-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 ${
+                  selected
+                    ? "bg-blue-600 text-white"
+                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
-      </div>
-    </main>
+
+        {/* Panels stay mounted so in-progress state survives tab switches. */}
+        <div
+          role="tabpanel"
+          id="panel-wallet"
+          aria-labelledby="tab-wallet"
+          hidden={activeTab !== "wallet"}
+        >
+          <WalletTab
+            passkeyAddress={passkeyAddress}
+            onPasskeyAddress={setPasskeyAddress}
+            fystack={fystack}
+            onFystack={setFystack}
+          />
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-escrow"
+          aria-labelledby="tab-escrow"
+          hidden={activeTab !== "escrow"}
+        >
+          <ComingSoonTab
+            title="Send & Escrow"
+            description="Create, fund, approve and release a single-release USDC escrow. The new tab is built in Step 2; the full working flow is available on the escrow page meanwhile."
+            link={{ href: "/escrow", label: "Open escrow page" }}
+          />
+        </div>
+
+        <div
+          role="tabpanel"
+          id="panel-pay"
+          aria-labelledby="tab-pay"
+          hidden={activeTab !== "pay"}
+        >
+          <ComingSoonTab
+            title="Pay Local QR"
+            description="Scan or paste a merchant QR (VietQR sandbox sample), get a 120-second quote, and pay with USDC. Built in Step 3, once the Gaian sandbox is reachable."
+          />
+        </div>
+      </main>
+    </div>
   );
 }

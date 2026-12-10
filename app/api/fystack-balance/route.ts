@@ -31,10 +31,19 @@ export async function GET() {
         balance.asset_type === "native"
     );
 
+    // Testnet USDC (Circle) issuer, the asset used by the escrow.
+    const usdcBalance = account.balances.find(
+      (balance: { asset_code?: string; asset_issuer?: string }) =>
+        balance.asset_code === "USDC" &&
+        balance.asset_issuer ===
+          "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    );
+
     return NextResponse.json({
       address,
       balance: xlmBalance?.balance ?? "0",
       asset: "XLM",
+      usdcBalance: usdcBalance?.balance ?? null,
     });
   } catch (error) {
     console.error("Fystack balance error:", error);
