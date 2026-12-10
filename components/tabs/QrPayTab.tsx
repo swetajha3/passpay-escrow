@@ -94,7 +94,10 @@ export function QrPayTab({
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState("");
   const [progress, setProgress] = useState("");
-  const [now, setNow] = useState(() => Date.now());
+  // Current time for countdowns. Starts at 0 so nothing time-dependent runs
+  // during prerender; it is set from Date.now() in event handlers and the
+  // 1-second ticker (a countdown only shows after a quote is fetched).
+  const [now, setNow] = useState(0);
 
   const payer =
     wallets.find((w) => w.id === (payerId || activeWalletId)) ?? wallets[0] ?? null;

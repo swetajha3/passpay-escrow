@@ -20,7 +20,7 @@ PassPay is meant to feel like a normal checkout, not a crypto tool:
 | Fystack MPC wallets: load, choose active wallet, USDC/XLM balances | ✅ Done |
 | Trustless Work escrow: create → fund → mark complete → approve → release | ✅ **Verified end to end on testnet** |
 | Transaction review before every signature | ✅ Done |
-| Passkey smart wallet: create / sign in, fee-sponsored deploy | 🟡 Built; browser passkey prompt still being verified |
+| Passkey smart wallet: create / sign in, fee-sponsored deploy | ✅ Wallet creation verified in Chrome on Windows |
 | Gaian QR payments: parse QR → 120 s quote → order → review → sign → verify → status | 🟡 Built against Gaian's v2 docs; payment review tested with mock orders. **Not yet tested live:** the Gaian sandbox currently returns HTTP 500 for every request, including invalid keys |
 
 ### Verified testnet run
