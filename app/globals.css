@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Themes. PassPay is dark-first; a light theme is chosen with the toggle in
- * the sidebar (stored in localStorage, applied before paint by the script in
+ * Themes. PassPay is dark-first, in Rise In's palette (Rise Purple #8427FD,
+ * purple-tinted neutrals); a light theme is chosen with the toggle in
+ * the header (stored in localStorage, applied before paint by the script in
  * app/layout.tsx as <html data-theme="light|dark">).
  *
  * Components are written with dark-theme utility classes (slate-900 cards,
@@ -16,58 +17,67 @@
   --color-on-accent: #fff;
   --color-on-bright: oklch(12.9% 0.042 264.695);
 
-  /* Surfaces: canvas < surface (cards) < raised (insets, controls). */
-  --color-canvas: #0b0f17;
-  --color-surface: #111827;
-  --color-raised: #161e2e;
+  /* Surfaces: canvas < surface (cards) < raised (insets, controls).
+     Rise In's dark surfaces, all tinted toward its purple hue (302°). */
+  --color-canvas: #0d0914;
+  --color-surface: #110d18;
+  --color-raised: #19141f;
   --color-line: rgb(255 255 255 / 0.08);
   --color-line-strong: rgb(255 255 255 / 0.14);
 
-  /* Primary action: electric indigo. */
-  --color-brand: #6366f1;
-  --color-brand-deep: #4f46e5;
+  /* Primary action: Rise Purple. */
+  --color-brand: #8427fd;
+  --color-brand-deep: #7316e6;
 }
 
 :root {
   color-scheme: dark;
-  --background: #0b0f17;
-  --foreground: #e2e8f0; /* slate-200 */
+  --background: #0d0914;
+  --foreground: oklch(92% 0.012 302.3);
 
-  /* Older pages written with slate utilities sit on the same surfaces. */
-  --color-slate-950: #0b0f17;
-  --color-slate-900: #111827;
-  --color-slate-800: #1c2536;
+  /* Neutrals take Rise In's purple-tinted greys (muted text #B2A9C2).
+     Older pages written with slate utilities sit on the same surfaces. */
+  --color-slate-100: oklch(96% 0.006 302.3);
+  --color-slate-200: oklch(92% 0.012 302.3);
+  --color-slate-300: oklch(84% 0.025 302.3);
+  --color-slate-400: oklch(75% 0.038 302.3);
+  --color-slate-500: oklch(60% 0.035 302.3);
+  --color-slate-600: oklch(45% 0.028 302.3);
+  --color-slate-700: oklch(33% 0.022 302.3);
+  --color-slate-800: oklch(25% 0.018 302.3);
+  --color-slate-900: #110d18;
+  --color-slate-950: #0d0914;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --background: #f5f6fa;
-  --foreground: oklch(27.9% 0.041 260.031);
+  --background: oklch(98.4% 0.004 302.3);
+  --foreground: oklch(25% 0.076 302.3); /* Rise In text #29163F */
 
-  --color-canvas: #f5f6fa;
+  --color-canvas: oklch(98.4% 0.004 302.3);
   --color-surface: #ffffff;
-  --color-raised: #f0f2f8;
-  --color-line: rgb(15 23 42 / 0.09);
-  --color-line-strong: rgb(15 23 42 / 0.16);
+  --color-raised: oklch(97% 0.005 302.3);
+  --color-line: oklch(92.5% 0.013 302.3); /* Rise In border #E8E4EE */
+  --color-line-strong: oklch(86% 0.02 302.3);
 
   /* Neutrals: surfaces get lighter as the dark scale gets darker. */
-  --color-white: oklch(12.9% 0.042 264.695);
-  --color-slate-100: oklch(20.8% 0.042 265.755);
-  --color-slate-200: oklch(27.9% 0.041 260.031);
-  --color-slate-300: oklch(37.2% 0.044 257.287);
-  --color-slate-400: oklch(44.6% 0.043 257.281);
-  --color-slate-500: oklch(52% 0.046 257.417);
-  --color-slate-600: oklch(70.4% 0.04 256.788);
-  --color-slate-700: oklch(86.9% 0.022 252.894);
-  --color-slate-800: oklch(92.9% 0.013 255.508);
+  --color-white: oklch(20% 0.07 302.3);
+  --color-slate-100: oklch(23% 0.074 302.3);
+  --color-slate-200: oklch(25% 0.076 302.3);
+  --color-slate-300: oklch(35% 0.06 302.3);
+  --color-slate-400: oklch(45% 0.05 302.3);
+  --color-slate-500: oklch(52% 0.05 302.3); /* Rise In muted #6E6281 */
+  --color-slate-600: oklch(70% 0.03 302.3);
+  --color-slate-700: oklch(86% 0.02 302.3);
+  --color-slate-800: oklch(92.5% 0.013 302.3);
   --color-slate-900: oklch(100% 0 0);
-  --color-slate-950: #f5f6fa;
+  --color-slate-950: oklch(98.4% 0.004 302.3);
 
   /* Accents: the pale text tints used on dark become deep tints on light. */
-  --color-indigo-100: oklch(35.9% 0.144 278.697);
-  --color-indigo-200: oklch(39.8% 0.195 277.366);
-  --color-indigo-300: oklch(45.7% 0.24 277.023);
-  --color-indigo-400: oklch(51.1% 0.262 276.966);
+  --color-purple-100: oklch(33% 0.15 302.3);
+  --color-purple-200: oklch(38% 0.2 302.3);
+  --color-purple-300: oklch(45% 0.24 302.3);
+  --color-purple-400: oklch(51% 0.25 302.3);
   --color-emerald-200: oklch(43.2% 0.095 166.913);
   --color-emerald-300: oklch(50.8% 0.118 165.612);
   --color-emerald-400: oklch(59.6% 0.145 163.225);
@@ -84,7 +94,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-heading: var(--font-outfit);
+  --font-mono: var(--font-space-mono);
 }
 
 html {
@@ -107,8 +118,18 @@ body {
   transition: background-color 0.2s ease;
 }
 
+/* Headings use Rise In's heading face (Outfit). */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-outfit), var(--font-inter), ui-sans-serif, sans-serif;
+  /* Outfit is already tightly spaced; undo tracking-tight on headings. */
+  letter-spacing: 0;
+}
+
 ::selection {
-  background: rgb(99 102 241 / 0.35);
+  background: rgb(132 39 253 / 0.35);
 }
 
 :where(input, textarea) {
@@ -191,15 +212,15 @@ dialog.drawer[open] {
 
 /* Primary buttons: a faint top highlight so they read as pressable. */
 .btn-primary {
-  background-image: linear-gradient(180deg, #6366f1, #4f46e5);
+  background-image: linear-gradient(180deg, #9334ea, #8427fd);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.16),
     0 1px 2px rgb(0 0 0 / 0.3),
-    0 6px 16px -6px rgb(79 70 229 / 0.55);
+    0 6px 16px -6px rgb(132 39 253 / 0.55);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-image: linear-gradient(180deg, #7174f4, #5850ea);
+  background-image: linear-gradient(180deg, #a04af0, #9140ff);
 }
 
 /* Cards: a hairline border and a low, soft drop. */

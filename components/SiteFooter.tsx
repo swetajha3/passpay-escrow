@@ -1,7 +1,7 @@
 import { CONTACT_EMAIL, CONTACT_MAILTO, COPYRIGHT_YEAR, ISSUES_URL, REPO_URL } from "@/lib/links";
 
 const linkClass =
-  "transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400";
+  "transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400";
 
 /** Quiet footer: network notice, contact, copyright. Navigation lives in the sidebar. */
 export function SiteFooter() {

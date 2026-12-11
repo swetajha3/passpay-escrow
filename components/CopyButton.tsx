@@ -60,7 +60,7 @@ export function CopyButton({
     ? "border-emerald-400/40 text-emerald-300"
     : failed
       ? "border-rose-400/40 text-rose-300"
-      : "border-line text-slate-400 hover:border-indigo-400/50 hover:text-white";
+      : "border-line text-slate-400 hover:border-purple-400/50 hover:text-white";
 
   return (
     <button
@@ -70,7 +70,7 @@ export function CopyButton({
         copied ? `${label} copied` : failed ? `Could not copy ${label}; select it manually` : `Copy ${label}`
       }
       title={iconOnly ? `Copy ${label}` : undefined}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-lg border bg-raised text-xs font-medium transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+      className={`inline-flex shrink-0 items-center gap-1 rounded-lg border bg-raised text-xs font-medium transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 ${
         iconOnly ? "h-7 min-w-7 justify-center px-1.5" : "min-h-7 px-2"
       } ${tone}`}
     >

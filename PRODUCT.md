@@ -57,7 +57,7 @@ The differentiator is the combination of all three: escrow protection, seedless 
 - Name: **PassPay**.
 - Product language: "seedless", "escrow-protected", "local QR".
 - Always be honest about network state: it is testnet and sandbox, with no real funds.
-- **Standing visual preference (updated 2026-12-11):** the category standard, executed at the polish of Stripe Checkout, Phantom, Wise and Revolut. That means one brand colour (electric indigo, #6366F1 to #4F46E5), with emerald for completed or released, amber for pending, and rose for expired or disputed. It is dark-first (#0B0F17 canvas, #111827 and #161E2E cards, hairline borders), has a matching light mode, and uses no quirky motifs. Inter is the interface font; JetBrains Mono is for addresses, amounts, hashes and timers. It must not feel like an old bank, playful or gamified, or a generic SaaS dashboard.
+- **Standing visual preference (updated 2026-12-11):** the category standard, executed at the polish of Stripe Checkout, Phantom, Wise and Revolut, in **Rise In's palette and type**. The brand colour is Rise Purple (#8427FD, buttons #9334EA to #8427FD). Neutrals are tinted toward the same purple hue: dark canvas #0D0914, cards #110D18, muted text #B2A9C2; in light mode, text #29163F and borders #E8E4EE. Emerald means completed or released, amber means pending, and rose means expired or disputed. The fonts are Inter for the interface, Outfit for headings and Space Mono for addresses, amounts, hashes and timers. It is dark-first, with a matching light mode and no quirky motifs. PassPay borrows only the palette and fonts: never Rise In's logo, name or its paid grifter font, so it doesn't pass as an official Rise In product.
 
 ## Evidence on Hand
 

@@ -255,7 +255,7 @@ export function WalletTab({
               {passkeyAddress}
             </p>
             <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-              <Pill tone="indigo" dot>
+              <Pill tone="purple" dot>
                 Signer · Passkey (WebAuthn)
               </Pill>
               <Pill tone="muted">Fees sponsored</Pill>
@@ -276,11 +276,11 @@ export function WalletTab({
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 h-48 w-80 -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl"
+            className="pointer-events-none absolute -top-24 left-1/2 h-48 w-80 -translate-x-1/2 rounded-full bg-purple-500/20 blur-3xl"
           />
           <div className="relative space-y-6">
             <div className="flex flex-col items-center text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/12 text-indigo-300 ring-1 ring-inset ring-indigo-400/25">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-500/12 text-purple-300 ring-1 ring-inset ring-purple-400/25">
                 <Icon name="fingerprint" className="h-7 w-7" />
               </span>
               <h2 id="passkey-heading" className="mt-4 text-xl font-semibold tracking-tight text-balance text-white">
@@ -410,9 +410,9 @@ export function WalletTab({
               return (
                 <label
                   key={wallet.id}
-                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-400 ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-purple-400 ${
                     selected
-                      ? "border-indigo-400/50 bg-indigo-500/[0.08]"
+                      ? "border-purple-400/50 bg-purple-500/[0.08]"
                       : "border-line bg-raised hover:border-line-strong"
                   }`}
                 >
@@ -422,7 +422,7 @@ export function WalletTab({
                     value={wallet.id}
                     checked={selected}
                     onChange={() => selectWallet(wallet.id)}
-                    className="h-4 w-4 accent-indigo-500"
+                    className="h-4 w-4 accent-purple-500"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-white">{wallet.name}</span>
@@ -465,7 +465,7 @@ export function WalletTab({
           </Button>
           <a
             href="/fystack-connect"
-            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-medium text-slate-100 transition-all duration-150 hover:border-indigo-400/50 hover:bg-indigo-500/10 active:scale-[0.98] ${focusRing}`}
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-medium text-slate-100 transition-all duration-150 hover:border-purple-400/50 hover:bg-purple-500/10 active:scale-[0.98] ${focusRing}`}
           >
             Log in to Fystack
           </a>

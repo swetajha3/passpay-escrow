@@ -35,7 +35,7 @@ export function LogoLink({
     </>
   );
   const className =
-    "flex min-w-0 items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400";
+    "flex min-w-0 items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400";
 
   if (onHome) {
     return (

@@ -52,7 +52,7 @@ function Stepper({ escrow }: { escrow: EscrowSummary }) {
                 isDone
                   ? "bg-emerald-500 text-on-bright"
                   : isCurrent
-                    ? "bg-brand text-on-accent ring-4 ring-indigo-500/25"
+                    ? "bg-brand text-on-accent ring-4 ring-purple-500/25"
                     : "bg-raised text-slate-500 ring-1 ring-inset ring-line-strong"
               }`}
             >
@@ -228,7 +228,7 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
                 </span>
                 {event.txHash && (
                   <span className="flex items-center gap-2">
-                    <TxLink hash={event.txHash} className="text-indigo-300" />
+                    <TxLink hash={event.txHash} className="text-purple-300" />
                     <CopyButton value={event.txHash} label={`${event.label} transaction hash`} iconOnly />
                   </span>
                 )}
@@ -242,7 +242,7 @@ export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
         href={explorerContractUrl(escrow.contractId)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`inline-flex items-center gap-1 rounded text-[13px] text-indigo-300 underline underline-offset-2 transition hover:text-indigo-200 ${focusRing}`}
+        className={`inline-flex items-center gap-1 rounded text-[13px] text-purple-300 underline underline-offset-2 transition hover:text-purple-200 ${focusRing}`}
       >
         View contract on Stellar Expert
         <Icon name="external" className="h-3 w-3" />
