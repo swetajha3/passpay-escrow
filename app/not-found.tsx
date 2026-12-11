@@ -21,7 +21,7 @@ export default function NotFound() {
         </div>
         <Link
           href="/"
-          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-indigo-600 px-4 text-[13px] font-medium text-on-accent transition hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-4 text-[13px] font-medium text-on-brand transition hover:bg-brand-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
         >
           Back to PassPay
         </Link>
@@ -32,7 +32,7 @@ export default function NotFound() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="flex min-h-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/60 px-3 text-sm font-medium text-slate-200 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+                  className="flex min-h-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/60 px-3 text-sm font-medium text-slate-200 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-400"
                 >
                   {link.label}
                 </a>

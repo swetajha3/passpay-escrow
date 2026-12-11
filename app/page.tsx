@@ -1,91 +1,47 @@
-"use client";
+import Link from "next/link";
+import { TypingTagline } from "@/components/landing/TypingTagline";
+import { LogoLink } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Icon } from "@/components/ui";
 
-import { useState, useSyncExternalStore } from "react";
-import { AppShell } from "@/components/AppShell";
-import { WalletTab } from "@/components/tabs/WalletTab";
-import { EscrowTab } from "@/components/tabs/EscrowTab";
-import type { FystackWallet, WalletBalance } from "@/lib/fystack-wallets";
-import { QrPayTab } from "@/components/tabs/QrPayTab";
-import { BackToTop } from "@/components/BackToTop";
-import { Faq } from "@/components/Faq";
+const TAGLINE = "Pay with a fingerprint. Release only when the work is done.";
 
-const TABS = [
-  { id: "wallet", label: "Wallet", icon: "wallet" },
-  { id: "escrow", label: "Escrow", icon: "shield" },
-  { id: "pay", label: "QR Pay", icon: "qr" },
-] as const;
-
-type TabId = (typeof TABS)[number]["id"];
-
-
-const DEFAULT_TAB: TabId = "wallet";
-
-function subscribeToHash(onChange: () => void) {
-  window.addEventListener("hashchange", onChange);
-  return () => window.removeEventListener("hashchange", onChange);
-}
-
-function readTabFromHash(): TabId {
-  const fromHash = window.location.hash.slice(1);
-  return TABS.some((tab) => tab.id === fromHash)
-    ? (fromHash as TabId)
-    : DEFAULT_TAB;
-}
-
-export default function Home() {
-  // The selected tab lives in the URL hash so a refresh keeps your place.
-  const activeTab = useSyncExternalStore(
-    subscribeToHash,
-    readTabFromHash,
-    () => DEFAULT_TAB,
-  );
-  const [passkeyAddress, setPasskeyAddress] = useState("");
-  const [wallets, setWallets] = useState<FystackWallet[]>([]);
-  const [activeWalletId, setActiveWalletId] = useState("");
-  const [balances, setBalances] = useState<Record<string, WalletBalance>>({});
-  const activeWallet = wallets.find((w) => w.id === activeWalletId);
-
-  function selectTab(id: string) {
-    history.replaceState(null, "", `#${id}`);
-    // replaceState does not fire hashchange, so notify subscribers.
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-    if (window.scrollY > 120) window.scrollTo({ top: 0 });
-  }
-
+export default function Landing() {
   return (
-    <AppShell
-      tabs={{ items: TABS, active: activeTab, onSelect: selectTab }}
-      wallets={{ passkey: passkeyAddress, fystack: activeWallet?.address ?? "" }}
-    >
-      <h1 className="sr-only">PassPay: seedless, escrow-protected payments</h1>
-      <p className="print-only mb-4 text-sm">
-        PassPay record · Stellar Testnet and sandbox services, no real funds.
-      </p>
+    <div className="flex min-h-screen flex-col text-slate-100">
+      <header className="animate-slide-down mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <LogoLink />
+        <ThemeToggle />
+      </header>
 
-      {/* Panels stay mounted so in-progress state survives switching sections. */}
-      <section id="panel-wallet" role="tabpanel" aria-labelledby="tab-wallet" hidden={activeTab !== "wallet"}>
-        <WalletTab
-          passkeyAddress={passkeyAddress}
-          onPasskeyAddress={setPasskeyAddress}
-          wallets={wallets}
-          onWallets={setWallets}
-          activeWalletId={activeWalletId}
-          onActiveWalletId={setActiveWalletId}
-          balances={balances}
-          onBalances={setBalances}
-        />
-      </section>
+      <main id="main" className="flex flex-1 items-center px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-5xl text-center">
+          <h1 className="animate-rise-in text-[clamp(3rem,10vw,8rem)] font-black leading-[0.95] tracking-[-0.055em] text-white">
+            PassPay <span className="text-shiny">Escrow</span>
+          </h1>
 
-      <section id="panel-escrow" role="tabpanel" aria-labelledby="tab-escrow" hidden={activeTab !== "escrow"}>
-        <EscrowTab wallets={wallets} activeWalletId={activeWalletId} />
-      </section>
+          <div className="animate-rise-in mt-10 flex flex-col items-center justify-center gap-6 [animation-delay:120ms] sm:mt-12 lg:flex-row lg:gap-10">
+            <TypingTagline
+              text={TAGLINE}
+              className="max-w-md text-[clamp(1.125rem,1.8vw,1.375rem)] font-medium leading-snug tracking-[-0.01em] text-slate-400 lg:max-w-none lg:whitespace-nowrap"
+            />
+            <Link
+              href="/app#wallet"
+              className="btn-white group inline-flex min-h-14 shrink-0 items-center justify-center gap-3 rounded-full px-9 text-base font-semibold transition-all duration-150 hover:scale-[1.015] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
+            >
+              Get started
+              <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
 
-      <section id="panel-pay" role="tabpanel" aria-labelledby="tab-pay" hidden={activeTab !== "pay"}>
-        <QrPayTab wallets={wallets} activeWalletId={activeWalletId} balances={balances} />
-      </section>
+          <p className="mt-16 text-balance text-[12px] font-medium tracking-wide text-slate-500">
+            Stellar Testnet · Passkey sign‑in · USDC escrow · Local QR pay
+          </p>
+        </div>
+      </main>
 
-      <Faq />
-      <BackToTop focusTargetId="main" />
-    </AppShell>
+      <SiteFooter />
+    </div>
   );
 }

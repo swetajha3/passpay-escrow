@@ -206,8 +206,8 @@ export default function FystackConnectPage() {
 
   return (
     <PageShell>
-    <div className="mx-auto max-w-xl space-y-8">
-      <Link href="/" className="inline-block text-sm text-indigo-400 underline underline-offset-2 transition hover:text-indigo-300">
+    <div className="max-w-2xl space-y-8">
+      <Link href="/app" className="inline-block text-sm text-accent-400 underline underline-offset-2 transition hover:text-accent-300">
         ← Back to PassPay
       </Link>
       <section>
@@ -228,7 +228,7 @@ export default function FystackConnectPage() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+              className="w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30"
             />
           </div>
 
@@ -244,14 +244,14 @@ export default function FystackConnectPage() {
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="w-full rounded-lg border border-slate-800 bg-transparent py-2.5 pl-3 pr-20 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+                className="w-full rounded-lg border border-slate-800 bg-transparent py-2.5 pl-3 pr-20 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((shown) => !shown)}
                 aria-controls="password"
                 aria-pressed={showPassword}
-                className="absolute inset-y-1.5 right-1.5 rounded-lg px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+                className="absolute inset-y-1.5 right-1.5 rounded-lg px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-400"
               >
                 {showPassword ? "Hide" : "Show"}
                 <span className="sr-only"> password</span>
@@ -262,7 +262,7 @@ export default function FystackConnectPage() {
           <button
             type="submit"
             disabled={loading}
-            className="min-h-10 rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-medium text-on-accent transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-10 rounded-lg bg-brand px-4 py-2 text-[13px] font-medium text-on-brand transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Connecting..." : "Connect wallet"}
           </button>
@@ -322,7 +322,7 @@ export default function FystackConnectPage() {
                   required
                   value={selectedWalletId}
                   onChange={(event) => setSelectedWalletId(event.target.value)}
-                  className="w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+                  className="w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30"
                 >
                   <option value="">Select a wallet</option>
                   {wallets.filter((wallet) => wallet.id).map((wallet) => (
@@ -344,7 +344,7 @@ export default function FystackConnectPage() {
                   aria-describedby="recipient-hint"
                   value={recipient}
                   onChange={(event) => setRecipient(event.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-3 font-mono text-xs text-white outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-3 font-mono text-xs text-white outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30"
                 />
                 <p id="recipient-hint" className="mt-1 text-xs text-slate-500">
                   Starts with G, 56 characters.
@@ -363,7 +363,7 @@ export default function FystackConnectPage() {
                   required
                   value={amount}
                   onChange={(event) => setAmount(event.target.value)}
-                  className="w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+                  className="w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30"
                 />
               </div>
 
@@ -376,14 +376,14 @@ export default function FystackConnectPage() {
                   value={memo}
                   onChange={(event) => setMemo(event.target.value)}
                   maxLength={28}
-                  className="w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+                  className="w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/30"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading || !selectedWalletId}
-                className="min-h-10 rounded-lg bg-indigo-600 px-4 py-2 text-[13px] font-medium text-on-accent transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-10 rounded-lg bg-brand px-4 py-2 text-[13px] font-medium text-on-brand transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? "Processing..." : "Review and send XLM"}
               </button>

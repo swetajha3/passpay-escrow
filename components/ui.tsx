@@ -21,6 +21,7 @@ export type IconName =
   | "key"
   | "lock"
   | "arrowDown"
+  | "arrowRight"
   | "fingerprint"
   | "copy"
   | "sparkle"
@@ -79,6 +80,7 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   arrowDown: <path d="M12 5v14M19 12l-7 7-7-7" />,
+  arrowRight: <path d="M5 12h14M12 5l7 7-7 7" />,
   fingerprint: (
     <>
       <path d="M7.5 4.8A9 9 0 0 1 21 12.6" />
@@ -145,16 +147,17 @@ export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
 /* ---------- Focus ring (shared) ---------- */
 
 export const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 /* ---------- Button ---------- */
 
 const VARIANTS = {
-  primary: "btn-primary text-on-accent",
+  primary: "btn-primary text-on-brand",
+  white: "btn-white",
   secondary:
-    "border border-line-strong bg-raised text-slate-100 hover:border-indigo-400/50 hover:bg-indigo-500/10",
-  success: "bg-emerald-600 text-on-accent shadow-sm hover:bg-emerald-500 active:bg-emerald-700",
-  warning: "bg-amber-500 text-on-bright shadow-sm hover:bg-amber-400 active:bg-amber-600",
+    "border border-line-strong bg-transparent text-slate-100 hover:border-white/25 hover:bg-white/[0.06] light:hover:border-black/25 light:hover:bg-black/[0.04]",
+  success: "bg-emerald-600 text-on-accent hover:bg-emerald-500 active:bg-emerald-700",
+  warning: "bg-amber-500 text-on-bright hover:bg-amber-400 active:bg-amber-600",
   ghost: "text-slate-300 hover:bg-raised hover:text-white",
 } as const;
 
@@ -186,7 +189,7 @@ export function Button({
       {...props}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex select-none items-center justify-center gap-2 text-center font-medium transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:active:scale-100 ${focusRing} ${sizing} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex select-none items-center justify-center gap-2 text-center font-semibold transition-all duration-150 enabled:hover:scale-[1.015] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:active:scale-100 ${focusRing} ${sizing} ${VARIANTS[variant]} ${className}`}
     >
       {loading ? <Spinner /> : icon ? <Icon name={icon} className="h-4 w-4" /> : null}
       {children}
@@ -205,7 +208,7 @@ export function Chip({
     <button
       type="button"
       {...props}
-      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border border-line bg-raised px-2.5 text-[12px] font-medium text-slate-300 transition-all duration-150 hover:border-indigo-400/50 hover:text-indigo-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${focusRing} ${className}`}
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border border-line bg-raised px-2.5 text-[12px] font-medium text-slate-300 transition-all duration-150 hover:border-accent-400/50 hover:text-accent-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${focusRing} ${className}`}
     >
       <Icon name={icon} className="h-3.5 w-3.5" />
       {children}
@@ -215,13 +218,13 @@ export function Chip({
 
 /* ---------- Pill (status badge) ---------- */
 
-export type PillTone = "emerald" | "amber" | "rose" | "indigo" | "muted";
+export type PillTone = "emerald" | "amber" | "rose" | "accent" | "muted";
 
 const PILL_TONES: Record<PillTone, string> = {
   emerald: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
   amber: "border-amber-400/25 bg-amber-400/10 text-amber-300",
   rose: "border-rose-400/25 bg-rose-400/10 text-rose-300",
-  indigo: "border-indigo-400/25 bg-indigo-400/10 text-indigo-300",
+  accent: "border-accent-400/25 bg-accent-400/10 text-accent-300",
   muted: "border-line bg-raised text-slate-400",
 };
 
@@ -229,7 +232,7 @@ const DOT_TONES: Record<PillTone, string> = {
   emerald: "bg-emerald-400",
   amber: "bg-amber-400",
   rose: "bg-rose-400",
-  indigo: "bg-indigo-400",
+  accent: "bg-accent-400",
   muted: "bg-slate-500",
 };
 
@@ -284,17 +287,17 @@ export function Card({
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className={`card-shadow space-y-5 rounded-2xl border border-line bg-surface p-5 sm:p-6 ${className}`}
+      className={`liquid-glass animate-rise-in relative space-y-6 rounded-3xl p-5 sm:p-7 ${className}`}
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
           {icon && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-300 ring-1 ring-inset ring-indigo-400/20">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-accent-400/15 to-accent-500/5 text-accent-300 ring-1 ring-inset ring-accent-300/20">
               <Icon name={icon} className="h-[18px] w-[18px]" />
             </span>
           )}
           <div className="min-w-0">
-            <h2 id={`${id}-heading`} className="text-base font-semibold tracking-tight text-white">
+            <h2 id={`${id}-heading`} className="text-[17px] font-semibold text-white">
               {title}
             </h2>
             {description && (
@@ -317,7 +320,7 @@ export const insetClass = "rounded-xl bg-raised ring-1 ring-inset ring-line";
 const ALERT_TONES = {
   error: { box: "border-rose-400/25 bg-rose-500/10 text-rose-200", icon: "alert" as const },
   warning: { box: "border-amber-400/25 bg-amber-500/10 text-amber-200", icon: "alert" as const },
-  info: { box: "border-indigo-400/25 bg-indigo-500/10 text-indigo-200", icon: "info" as const },
+  info: { box: "border-accent-400/25 bg-accent-500/10 text-accent-200", icon: "info" as const },
   success: { box: "border-emerald-400/25 bg-emerald-500/10 text-emerald-200", icon: "check" as const },
 };
 
@@ -390,9 +393,9 @@ export function ProgressLine({
   }
   return (
     <p role="status" className="flex flex-wrap items-center gap-2 text-[13px] text-slate-400">
-      {busy && <Spinner className="h-4 w-4 text-indigo-300" />}
+      {busy && <Spinner className="h-4 w-4 text-accent-300" />}
       <span className="break-words">{text}</span>
-      {hash && <TxLink hash={hash} className="text-indigo-300" />}
+      {hash && <TxLink hash={hash} className="text-accent-300" />}
       {hash && <CopyButton value={hash} label="transaction hash" />}
     </p>
   );
@@ -473,7 +476,7 @@ export function ReviewPanel({
 /* ---------- Form field ---------- */
 
 export const inputClass =
-  "w-full rounded-xl border border-line-strong bg-raised px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all duration-150 hover:border-slate-500/50 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-55";
+  "w-full rounded-xl border border-line-strong bg-black/25 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all duration-150 hover:border-white/25 focus:border-accent-400/70 focus:ring-4 focus:ring-accent-400/15 light:bg-white light:hover:border-black/25 disabled:cursor-not-allowed disabled:opacity-55";
 
 export function Field({
   id,

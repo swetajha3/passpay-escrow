@@ -55,7 +55,7 @@ export function EscrowTab({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
       <Card
         id="escrow-status"
         icon="shield"

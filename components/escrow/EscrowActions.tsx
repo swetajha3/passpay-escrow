@@ -251,15 +251,15 @@ export function EscrowActions({
   const stepNumber = ["fund", "milestone", "approve", "release"].indexOf(kind) + 2;
 
   return (
-    <div className="space-y-4 rounded-xl border border-indigo-400/30 bg-indigo-500/[0.07] p-4 sm:p-5">
+    <div className="space-y-4 rounded-xl border border-accent-400/30 bg-accent-500/[0.07] p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand font-mono text-xs font-semibold text-on-accent ring-4 ring-indigo-500/20">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand font-mono text-xs font-semibold text-on-brand ">
           {stepNumber}
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="text-[15px] font-semibold tracking-tight text-white">{config.title}</h3>
-            <Pill tone="indigo">{config.roleLabel}</Pill>
+            <Pill tone="accent">{config.roleLabel}</Pill>
           </div>
           <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{config.describe(escrow)}</p>
         </div>

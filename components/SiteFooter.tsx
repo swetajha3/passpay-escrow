@@ -1,12 +1,12 @@
 import { CONTACT_EMAIL, CONTACT_MAILTO, COPYRIGHT_YEAR, ISSUES_URL, REPO_URL } from "@/lib/links";
 
 const linkClass =
-  "transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400";
+  "transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-400";
 
 /** Quiet footer: network notice, contact, copyright. Navigation lives in the sidebar. */
 export function SiteFooter() {
   return (
-    <footer className="mx-auto w-full max-w-xl px-4 pb-10 pt-4 text-[12px] text-slate-500">
+    <footer className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6 pt-4 text-[12px] text-slate-500">
       <div className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <p>Stellar Testnet and sandbox services only. No real funds.</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
