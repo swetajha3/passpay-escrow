@@ -7,16 +7,16 @@ export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURICompon
 
 /** Main sections. The home page's tabs live in the URL hash. */
 export const APP_LINKS = [
-  { href: "/#wallet", label: "Wallet" },
-  { href: "/#escrow", label: "Send & Escrow" },
-  { href: "/#pay", label: "Pay Local QR" },
+  { href: "/app#wallet", label: "Wallet" },
+  { href: "/app#escrow", label: "Send & Escrow" },
+  { href: "/app#pay", label: "Pay Local QR" },
 ] as const;
 
 /** Secondary pages. */
 export const PAGE_LINKS = [
   { href: "/demo", label: "Send money demo" },
   { href: "/fystack-connect", label: "Log in to Fystack" },
-  { href: "/#faq", label: "Questions" },
+  { href: "/app#faq", label: "Questions" },
 ] as const;
 
 /** Year of the build, set in next.config.ts (keeps rendering deterministic). */

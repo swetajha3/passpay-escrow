@@ -58,13 +58,13 @@ export default function ErrorPage({
         <button
           type="button"
           onClick={() => retry()}
-          className="min-h-10 flex-1 rounded-lg bg-purple-600 px-4 text-[13px] font-medium text-on-accent transition hover:bg-purple-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+          className="min-h-10 flex-1 rounded-lg bg-brand px-4 text-[13px] font-medium text-on-neon transition hover:bg-brand-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-400"
         >
           Try again
         </button>
         <Link
           href="/"
-          className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-slate-800 px-4 text-[13px] font-medium text-slate-100 transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+          className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-slate-800 px-4 text-[13px] font-medium text-slate-100 transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-400"
         >
           Back to PassPay
         </Link>
@@ -73,7 +73,7 @@ export default function ErrorPage({
         href={ISSUES_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-sm text-purple-400 underline underline-offset-2 transition hover:text-purple-300"
+        className="text-sm text-neon-400 underline underline-offset-2 transition hover:text-neon-300"
       >
         Report this problem on GitHub<span className="sr-only"> (opens in a new tab)</span>
       </a>
@@ -81,7 +81,7 @@ export default function ErrorPage({
         Or email{" "}
         <a
           href={CONTACT_MAILTO}
-          className="break-all text-purple-400 underline underline-offset-2 transition hover:text-purple-300"
+          className="break-all text-neon-400 underline underline-offset-2 transition hover:text-neon-300"
         >
           {CONTACT_EMAIL}
         </a>

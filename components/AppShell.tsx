@@ -75,10 +75,15 @@ function MenuDrawer() {
           <nav aria-label="More pages">
             <ul className="space-y-1">
               <li>
+                <SmartLink href="/" className={`${item} text-slate-300 hover:bg-raised hover:text-white`}>
+                  Home
+                </SmartLink>
+              </li>
+              <li>
                 <SmartLink
-                  href="/#wallet"
-                  aria-current={pathname === "/" ? "page" : undefined}
-                  className={`${item} ${pathname === "/" ? "bg-raised text-white" : "text-slate-300 hover:bg-raised hover:text-white"}`}
+                  href="/app#wallet"
+                  aria-current={pathname === "/app" ? "page" : undefined}
+                  className={`${item} ${pathname === "/app" ? "bg-raised text-white" : "text-slate-300 hover:bg-raised hover:text-white"}`}
                 >
                   App
                 </SmartLink>
@@ -193,7 +198,7 @@ function StepSwitcher({ tabs }: { tabs: ShellTabs }) {
       {/* Sliding active background. */}
       <span
         aria-hidden="true"
-        className="absolute inset-y-1 left-1 rounded-xl border border-line-strong bg-raised shadow-[0_4px_14px_-6px_rgb(0_0_0/0.5)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        className="absolute inset-y-1 left-1 rounded-xl border border-line-strong bg-raised transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
         style={{
           width: `calc((100% - 0.5rem) / ${tabs.items.length})`,
           transform: `translateX(${index * 100}%)`,
@@ -221,7 +226,7 @@ function StepSwitcher({ tabs }: { tabs: ShellTabs }) {
             <span
               aria-hidden="true"
               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] transition-colors duration-150 ${
-                on ? "bg-brand text-on-accent" : "bg-raised text-slate-500 ring-1 ring-inset ring-line"
+                on ? "bg-brand text-on-neon" : "bg-raised text-slate-500 ring-1 ring-inset ring-line"
               }`}
             >
               {i + 1}
@@ -237,9 +242,9 @@ function StepSwitcher({ tabs }: { tabs: ShellTabs }) {
 /* ---------- Shell ---------- */
 
 /**
- * Page layout: a compact sticky top bar over one centred, mobile-first
- * column. On the home page the column opens with the connected wallets
- * and the three-step switcher.
+ * Page layout: a compact sticky top bar over a left-aligned column that
+ * uses the full width on laptops. In the app the column opens with the
+ * connected wallets and the three-step switcher.
  */
 export function AppShell({
   children,
@@ -264,13 +269,13 @@ export function AppShell({
       <a
         href="#main"
         onClick={skipToContent}
-        className="sr-only z-50 rounded-xl bg-brand-deep px-4 py-3 text-sm font-medium text-on-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-50 rounded-xl bg-brand px-4 py-3 text-sm font-medium text-on-neon focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
 
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
           <LogoLink onHome={!!tabs} />
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2.5 py-1 text-[11px] font-medium text-emerald-300">
@@ -288,15 +293,19 @@ export function AppShell({
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-xl flex-1 space-y-5 px-4 py-6 outline-none"
+        className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 outline-none sm:px-6 lg:px-10 lg:py-10"
       >
-        {wallets && <IdentityPills wallets={wallets} />}
+        {wallets && (
+          <div className="lg:max-w-2xl">
+            <IdentityPills wallets={wallets} />
+          </div>
+        )}
         {tabs && (
           <div className="sticky top-[3.75rem] z-20 -mx-1 px-1">
             <StepSwitcher tabs={tabs} />
           </div>
         )}
-        {children}
+        {tabs ? children : <div className="max-w-2xl space-y-5">{children}</div>}
       </main>
       <SiteFooter />
     </div>

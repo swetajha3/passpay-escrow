@@ -304,7 +304,7 @@ export function SwapDemo() {
                   onClick={() => open(i)}
                   tabIndex={pick === null ? 0 : -1}
                   aria-label={`${money.name}. Choose another currency`}
-                  className="flex shrink-0 items-center gap-2 rounded-full border border-slate-700 bg-slate-950/60 py-1.5 pl-1.5 pr-3 text-sm font-semibold text-slate-100 transition hover:border-slate-600 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400"
+                  className="flex shrink-0 items-center gap-2 rounded-full border border-slate-700 bg-slate-950/60 py-1.5 pl-1.5 pr-3 text-sm font-semibold text-slate-100 transition hover:border-slate-600 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-400"
                 >
                   <Logo money={money} size={24} />
                   {money.sym}
@@ -323,7 +323,7 @@ export function SwapDemo() {
                       type="button"
                       onClick={close}
                       aria-label="Close"
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-400"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-neon-400"
                     >
                       <Icon name="x" className="h-4 w-4" />
                     </button>
@@ -341,7 +341,7 @@ export function SwapDemo() {
                         <Logo money={c} size={24} />
                         <span className="w-12 font-semibold text-white">{c.sym}</span>
                         <span className="min-w-0 flex-1 truncate text-slate-400">{c.name}</span>
-                        {coins[i] === c.sym && <Icon name="check" className="h-4 w-4 text-purple-400" />}
+                        {coins[i] === c.sym && <Icon name="check" className="h-4 w-4 text-neon-400" />}
                       </button>
                     ))}
                   </div>
@@ -370,7 +370,7 @@ export function SwapDemo() {
             onClick={flip}
             tabIndex={pick === null ? 0 : -1}
             aria-label={`Paying ${coins[payer]} for ${coins[1 - payer]}. Reverse direction`}
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border-4 border-[var(--background)] bg-slate-800 text-slate-100 transition-[scale,background-color] hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400 active:scale-90"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border-4 border-[var(--background)] bg-slate-800 text-slate-100 transition-[scale,background-color] hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-400 active:scale-90"
           >
             <span
               className="flex"

@@ -21,6 +21,7 @@ export type IconName =
   | "key"
   | "lock"
   | "arrowDown"
+  | "arrowRight"
   | "fingerprint"
   | "copy"
   | "sparkle"
@@ -79,6 +80,7 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   arrowDown: <path d="M12 5v14M19 12l-7 7-7-7" />,
+  arrowRight: <path d="M5 12h14M12 5l7 7-7 7" />,
   fingerprint: (
     <>
       <path d="M7.5 4.8A9 9 0 0 1 21 12.6" />
@@ -145,16 +147,16 @@ export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
 /* ---------- Focus ring (shared) ---------- */
 
 export const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
 
 /* ---------- Button ---------- */
 
 const VARIANTS = {
-  primary: "btn-primary text-on-accent",
+  primary: "btn-primary text-on-neon",
   secondary:
-    "border border-line-strong bg-raised text-slate-100 hover:border-purple-400/50 hover:bg-purple-500/10",
-  success: "bg-emerald-600 text-on-accent shadow-sm hover:bg-emerald-500 active:bg-emerald-700",
-  warning: "bg-amber-500 text-on-bright shadow-sm hover:bg-amber-400 active:bg-amber-600",
+    "border border-line-strong bg-raised text-slate-100 hover:border-neon-400/50 hover:bg-brand-deep/10",
+  success: "bg-emerald-600 text-on-accent hover:bg-emerald-500 active:bg-emerald-700",
+  warning: "bg-amber-500 text-on-bright hover:bg-amber-400 active:bg-amber-600",
   ghost: "text-slate-300 hover:bg-raised hover:text-white",
 } as const;
 
@@ -205,7 +207,7 @@ export function Chip({
     <button
       type="button"
       {...props}
-      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border border-line bg-raised px-2.5 text-[12px] font-medium text-slate-300 transition-all duration-150 hover:border-purple-400/50 hover:text-purple-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${focusRing} ${className}`}
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border border-line bg-raised px-2.5 text-[12px] font-medium text-slate-300 transition-all duration-150 hover:border-neon-400/50 hover:text-neon-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${focusRing} ${className}`}
     >
       <Icon name={icon} className="h-3.5 w-3.5" />
       {children}
@@ -215,13 +217,13 @@ export function Chip({
 
 /* ---------- Pill (status badge) ---------- */
 
-export type PillTone = "emerald" | "amber" | "rose" | "purple" | "muted";
+export type PillTone = "emerald" | "amber" | "rose" | "neon" | "muted";
 
 const PILL_TONES: Record<PillTone, string> = {
   emerald: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
   amber: "border-amber-400/25 bg-amber-400/10 text-amber-300",
   rose: "border-rose-400/25 bg-rose-400/10 text-rose-300",
-  purple: "border-purple-400/25 bg-purple-400/10 text-purple-300",
+  neon: "border-neon-400/25 bg-neon-400/10 text-neon-300",
   muted: "border-line bg-raised text-slate-400",
 };
 
@@ -229,7 +231,7 @@ const DOT_TONES: Record<PillTone, string> = {
   emerald: "bg-emerald-400",
   amber: "bg-amber-400",
   rose: "bg-rose-400",
-  purple: "bg-purple-400",
+  neon: "bg-neon-400",
   muted: "bg-slate-500",
 };
 
@@ -289,7 +291,7 @@ export function Card({
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
           {icon && (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-500/12 text-purple-300 ring-1 ring-inset ring-purple-400/20">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neon-500/12 text-neon-300 ring-1 ring-inset ring-neon-400/20">
               <Icon name={icon} className="h-[18px] w-[18px]" />
             </span>
           )}
@@ -317,7 +319,7 @@ export const insetClass = "rounded-xl bg-raised ring-1 ring-inset ring-line";
 const ALERT_TONES = {
   error: { box: "border-rose-400/25 bg-rose-500/10 text-rose-200", icon: "alert" as const },
   warning: { box: "border-amber-400/25 bg-amber-500/10 text-amber-200", icon: "alert" as const },
-  info: { box: "border-purple-400/25 bg-purple-500/10 text-purple-200", icon: "info" as const },
+  info: { box: "border-neon-400/25 bg-neon-500/10 text-neon-200", icon: "info" as const },
   success: { box: "border-emerald-400/25 bg-emerald-500/10 text-emerald-200", icon: "check" as const },
 };
 
@@ -390,9 +392,9 @@ export function ProgressLine({
   }
   return (
     <p role="status" className="flex flex-wrap items-center gap-2 text-[13px] text-slate-400">
-      {busy && <Spinner className="h-4 w-4 text-purple-300" />}
+      {busy && <Spinner className="h-4 w-4 text-neon-300" />}
       <span className="break-words">{text}</span>
-      {hash && <TxLink hash={hash} className="text-purple-300" />}
+      {hash && <TxLink hash={hash} className="text-neon-300" />}
       {hash && <CopyButton value={hash} label="transaction hash" />}
     </p>
   );
@@ -473,7 +475,7 @@ export function ReviewPanel({
 /* ---------- Form field ---------- */
 
 export const inputClass =
-  "w-full rounded-xl border border-line-strong bg-raised px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all duration-150 hover:border-slate-500/50 focus:border-purple-400 focus:ring-4 focus:ring-purple-500/15 disabled:cursor-not-allowed disabled:opacity-55";
+  "w-full rounded-xl border border-line-strong bg-raised px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all duration-150 hover:border-slate-500/50 focus:border-neon-400 focus:ring-4 focus:ring-neon-500/15 disabled:cursor-not-allowed disabled:opacity-55";
 
 export function Field({
   id,

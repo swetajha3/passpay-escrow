@@ -1,83 +1,91 @@
 @import "tailwindcss";
 
 /*
- * Themes. PassPay is dark-first, in Rise In's palette (Rise Purple #8427FD,
- * purple-tinted neutrals); a light theme is chosen with the toggle in
- * the header (stored in localStorage, applied before paint by the script in
- * app/layout.tsx as <html data-theme="light|dark">).
+ * Themes. PassPay is dark-first: clean neutral surfaces and one neon-lime
+ * accent (Rise In's Lime #B4FF24). A light theme is chosen with the toggle
+ * in the header (stored in localStorage, applied before paint by the script
+ * in app/layout.tsx as <html data-theme="light|dark">).
  *
  * Components are written with dark-theme utility classes (slate-900 cards,
- * blue-300 text...). The light theme re-maps those palette variables, so
+ * neon-300 text...). The light theme re-maps those palette variables, so
  * every component gets a matching light version without per-class edits.
  */
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
 @theme {
   /* Fixed text colours for use ON coloured fills; never re-mapped. */
-  --color-on-accent: #fff;
-  --color-on-bright: oklch(12.9% 0.042 264.695);
+  --color-on-accent: #fff; /* on emerald / rose fills */
+  --color-on-neon: #0a0a0a; /* on the neon brand fill */
+  --color-on-bright: #0a0a0a;
 
-  /* Surfaces: canvas < surface (cards) < raised (insets, controls).
-     Rise In's dark surfaces, all tinted toward its purple hue (302°). */
-  --color-canvas: #0d0914;
-  --color-surface: #110d18;
-  --color-raised: #19141f;
+  /* Surfaces: canvas < surface (cards) < raised (insets, controls). */
+  --color-canvas: #0a0a0a;
+  --color-surface: #111111;
+  --color-raised: #191919;
   --color-line: rgb(255 255 255 / 0.08);
   --color-line-strong: rgb(255 255 255 / 0.14);
 
-  /* Primary action: Rise Purple. */
-  --color-brand: #8427fd;
-  --color-brand-deep: #7316e6;
+  /* Primary action: neon lime. */
+  --color-brand: #b4ff24;
+  --color-brand-deep: #a3f00f;
+
+  /* Accent scale (text, rings, tints). */
+  --color-neon-100: #f1ffd6;
+  --color-neon-200: #e2ffa8;
+  --color-neon-300: #ccff66;
+  --color-neon-400: #b4ff24;
+  --color-neon-500: #9ee600;
+  --color-neon-600: #7cb800;
+  --color-neon-700: #5c8a00;
 }
 
 :root {
   color-scheme: dark;
-  --background: #0d0914;
-  --foreground: oklch(92% 0.012 302.3);
+  --background: #0a0a0a;
+  --foreground: #ededed;
 
-  /* Neutrals take Rise In's purple-tinted greys (muted text #B2A9C2).
-     Older pages written with slate utilities sit on the same surfaces. */
-  --color-slate-100: oklch(96% 0.006 302.3);
-  --color-slate-200: oklch(92% 0.012 302.3);
-  --color-slate-300: oklch(84% 0.025 302.3);
-  --color-slate-400: oklch(75% 0.038 302.3);
-  --color-slate-500: oklch(60% 0.035 302.3);
-  --color-slate-600: oklch(45% 0.028 302.3);
-  --color-slate-700: oklch(33% 0.022 302.3);
-  --color-slate-800: oklch(25% 0.018 302.3);
-  --color-slate-900: #110d18;
-  --color-slate-950: #0d0914;
+  /* Neutral greys, no tint. */
+  --color-slate-100: #f5f5f5;
+  --color-slate-200: #ededed;
+  --color-slate-300: #d4d4d4;
+  --color-slate-400: #a3a3a3;
+  --color-slate-500: #808080;
+  --color-slate-600: #5c5c5c;
+  --color-slate-700: #3a3a3a;
+  --color-slate-800: #262626;
+  --color-slate-900: #111111;
+  --color-slate-950: #0a0a0a;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --background: oklch(98.4% 0.004 302.3);
-  --foreground: oklch(25% 0.076 302.3); /* Rise In text #29163F */
+  --background: #fafafa;
+  --foreground: #111111;
 
-  --color-canvas: oklch(98.4% 0.004 302.3);
+  --color-canvas: #fafafa;
   --color-surface: #ffffff;
-  --color-raised: oklch(97% 0.005 302.3);
-  --color-line: oklch(92.5% 0.013 302.3); /* Rise In border #E8E4EE */
-  --color-line-strong: oklch(86% 0.02 302.3);
+  --color-raised: #f4f4f4;
+  --color-line: #e8e8e8;
+  --color-line-strong: #d6d6d6;
 
   /* Neutrals: surfaces get lighter as the dark scale gets darker. */
-  --color-white: oklch(20% 0.07 302.3);
-  --color-slate-100: oklch(23% 0.074 302.3);
-  --color-slate-200: oklch(25% 0.076 302.3);
-  --color-slate-300: oklch(35% 0.06 302.3);
-  --color-slate-400: oklch(45% 0.05 302.3);
-  --color-slate-500: oklch(52% 0.05 302.3); /* Rise In muted #6E6281 */
-  --color-slate-600: oklch(70% 0.03 302.3);
-  --color-slate-700: oklch(86% 0.02 302.3);
-  --color-slate-800: oklch(92.5% 0.013 302.3);
-  --color-slate-900: oklch(100% 0 0);
-  --color-slate-950: oklch(98.4% 0.004 302.3);
+  --color-white: #0a0a0a;
+  --color-slate-100: #111111;
+  --color-slate-200: #1a1a1a;
+  --color-slate-300: #333333;
+  --color-slate-400: #555555;
+  --color-slate-500: #6b6b6b;
+  --color-slate-600: #a3a3a3;
+  --color-slate-700: #d4d4d4;
+  --color-slate-800: #e8e8e8;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #fafafa;
 
-  /* Accents: the pale text tints used on dark become deep tints on light. */
-  --color-purple-100: oklch(33% 0.15 302.3);
-  --color-purple-200: oklch(38% 0.2 302.3);
-  --color-purple-300: oklch(45% 0.24 302.3);
-  --color-purple-400: oklch(51% 0.25 302.3);
+  /* Neon text can't be read on white: accent text becomes a deep lime. */
+  --color-neon-100: oklch(36% 0.1 128);
+  --color-neon-200: oklch(40% 0.11 128);
+  --color-neon-300: oklch(45% 0.13 128);
+  --color-neon-400: oklch(50% 0.14 128);
   --color-emerald-200: oklch(43.2% 0.095 166.913);
   --color-emerald-300: oklch(50.8% 0.118 165.612);
   --color-emerald-400: oklch(59.6% 0.145 163.225);
@@ -96,6 +104,7 @@
   --font-sans: var(--font-inter);
   --font-heading: var(--font-outfit);
   --font-mono: var(--font-space-mono);
+  --font-display: var(--font-cormorant);
 }
 
 html {
@@ -118,18 +127,18 @@ body {
   transition: background-color 0.2s ease;
 }
 
-/* Headings use Rise In's heading face (Outfit). */
-h1,
-h2,
-h3,
-h4 {
+/* Headings use Outfit; the landing title opts out with font-display. */
+h1:not(.font-display),
+h2:not(.font-display),
+h3:not(.font-display),
+h4:not(.font-display) {
   font-family: var(--font-outfit), var(--font-inter), ui-sans-serif, sans-serif;
   /* Outfit is already tightly spaced; undo tracking-tight on headings. */
   letter-spacing: 0;
 }
 
 ::selection {
-  background: rgb(132 39 253 / 0.35);
+  background: rgb(180 255 36 / 0.3);
 }
 
 :where(input, textarea) {
@@ -210,33 +219,44 @@ dialog.drawer[open] {
   }
 }
 
-/* Primary buttons: a faint top highlight so they read as pressable. */
+/* Primary buttons: flat neon, no glow. */
 .btn-primary {
-  background-image: linear-gradient(180deg, #9334ea, #8427fd);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 1px 2px rgb(0 0 0 / 0.3),
-    0 6px 16px -6px rgb(132 39 253 / 0.55);
+  background-color: var(--color-brand);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-image: linear-gradient(180deg, #a04af0, #9140ff);
+  background-color: var(--color-brand-deep);
 }
 
-/* Cards: a hairline border and a low, soft drop. */
+/* Disabled: a quiet grey instead of a muddy, faded neon. */
+.btn-primary:disabled {
+  background-color: var(--color-slate-700);
+  color: var(--color-slate-300);
+}
+
+/* Cards: a hairline border only in dark; a faint lift in light. */
 .card-shadow {
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.03) inset,
-    0 12px 32px -16px rgb(0 0 0 / 0.6);
+  box-shadow: none;
 }
 
 [data-theme="light"] .card-shadow {
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -18px rgb(15 23 42 / 0.18);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+/* Landing tagline caret. */
+.type-caret {
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 /* Modal confirmation dialog backdrop. */
 dialog::backdrop {
-  background: rgb(2 6 23 / 0.7);
+  background: rgb(0 0 0 / 0.7);
   backdrop-filter: blur(3px);
 }
 

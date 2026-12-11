@@ -19,7 +19,7 @@ export function LogoLink({
 }) {
   const content = (
     <>
-      <span className="btn-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-on-accent">
+      <span className="btn-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-on-neon">
         <Icon name="shield" className="h-4 w-4" />
       </span>
       <span className="min-w-0 leading-tight">
@@ -35,7 +35,7 @@ export function LogoLink({
     </>
   );
   const className =
-    "flex min-w-0 items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400";
+    "flex min-w-0 items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-400";
 
   if (onHome) {
     return (
