@@ -14,7 +14,7 @@ export const APP_LINKS = [
 
 /** Secondary pages. */
 export const PAGE_LINKS = [
-  { href: "/demo", label: "Send money demo" },
+  { href: "/demo", label: "Rate preview" },
   { href: "/fystack-connect", label: "Log in to Fystack" },
   { href: "/app#faq", label: "Questions" },
 ] as const;
