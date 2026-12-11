@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { fetchEscrowSummary, type EscrowSummary } from "@/lib/escrow-status";
 import type { FystackWallet } from "@/lib/fystack-wallets";
-import { EscrowStatusPanel } from "../escrow/EscrowStatusPanel";
+import { EscrowProgress, EscrowStatusPanel } from "../escrow/EscrowStatusPanel";
 import { EscrowActions } from "../escrow/EscrowActions";
 import { CreateEscrowForm } from "../escrow/CreateEscrowForm";
 import { Alert, Button, Card, Field, inputClass, Skeleton } from "../ui";
@@ -55,7 +55,7 @@ export function EscrowTab({
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <Card
         id="escrow-status"
         icon="shield"
@@ -75,11 +75,11 @@ export function EscrowTab({
               spellCheck={false}
               className={`${inputClass} min-w-0 flex-1 font-mono text-xs`}
             />
-            <Button onClick={checkStatus} loading={loading}>
+            <Button variant="secondary" icon={escrow ? "refresh" : "shield"} onClick={checkStatus} loading={loading}>
               {escrow ? "Refresh status" : "Check status"}
             </Button>
           </div>
-          <p id="escrow-contract-hint" className="mt-1 text-xs text-slate-500">
+          <p id="escrow-contract-hint" className="mt-1.5 text-[12px] text-slate-500">
             Starts with C, 56 characters. Prefilled with the demo escrow.
           </p>
         </Field>
@@ -88,10 +88,9 @@ export function EscrowTab({
 
         {loading && !escrow && (
           <div className="space-y-4" aria-hidden="true">
-            <Skeleton className="h-2 w-full rounded-full" />
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
+            <div className="grid grid-cols-5 justify-items-center gap-2">
               {[0, 1, 2, 3, 4].map((step) => (
-                <Skeleton key={step} className="h-10 w-full rounded-lg" />
+                <Skeleton key={step} className="h-8 w-8 rounded-full" />
               ))}
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -103,20 +102,21 @@ export function EscrowTab({
 
         {escrow && (
           <>
+            <EscrowProgress escrow={escrow} checkedAt={checkedAt} />
             <EscrowActions
               key={escrow.contractId}
               escrow={escrow}
               wallets={wallets}
               onEscrowUpdated={showEscrow}
             />
-            <EscrowStatusPanel escrow={escrow} checkedAt={checkedAt} />
+            <EscrowStatusPanel escrow={escrow} />
           </>
         )}
       </Card>
 
       <Card
         id="create-escrow"
-        icon="lock"
+        icon="send"
         title="Create a new escrow"
         description="Deploy a single-release USDC escrow. Once deployed it appears above, ready to fund."
       >

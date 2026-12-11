@@ -19,7 +19,7 @@ import {
   waitFor,
 } from "@/lib/escrow-signing";
 import { shortAddress } from "../CopyButton";
-import { Alert, Button, Field, inputClass, ProgressLine, ReviewPanel } from "../ui";
+import { Alert, Button, Field, inputClass, Pill, ProgressLine, ReviewPanel } from "../ui";
 import { useConfirm } from "../ConfirmDialog";
 
 type Phase =
@@ -93,8 +93,8 @@ export function EscrowActions({
   if (!kind) {
     return (
       <Alert tone="success">
-        This escrow has completed its lifecycle. Funds were released to the
-        receiver.
+        <p className="font-medium">Lifecycle complete</p>
+        <p className="opacity-90">Funds were released to the receiver.</p>
       </Alert>
     );
   }
@@ -251,17 +251,17 @@ export function EscrowActions({
   const stepNumber = ["fund", "milestone", "approve", "release"].indexOf(kind) + 2;
 
   return (
-    <div className="space-y-4 rounded-2xl border border-blue-500/30 bg-blue-500/5 p-4 sm:p-5">
+    <div className="space-y-4 rounded-xl border border-indigo-400/30 bg-indigo-500/[0.07] p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-on-accent">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand font-mono text-xs font-semibold text-on-accent ring-4 ring-indigo-500/20">
           {stepNumber}
         </span>
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-blue-300">
-            Next step · {config.roleLabel}
-          </p>
-          <h3 className="text-[15px] font-medium text-white">{config.title}</h3>
-          <p className="mt-1 text-sm text-slate-400">{config.describe(escrow)}</p>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="text-[15px] font-semibold tracking-tight text-white">{config.title}</h3>
+            <Pill tone="indigo">{config.roleLabel}</Pill>
+          </div>
+          <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{config.describe(escrow)}</p>
         </div>
       </div>
 
@@ -343,7 +343,8 @@ export function EscrowActions({
         {phase === "review" && prepared ? (
           <>
             <Button
-              variant={config.movesFunds ? "warning" : "success"}
+              variant={config.movesFunds ? "warning" : "primary"}
+              icon="fingerprint"
               onClick={sign}
               disabled={!allChecksPass}
               className="flex-1"
@@ -355,8 +356,8 @@ export function EscrowActions({
             </Button>
           </>
         ) : (
-          <Button onClick={prepare} loading={busy} disabled={!signer} className="flex-1">
-            {busy ? "Working…" : `Prepare: ${config.title}`}
+          <Button size="lg" icon="send" onClick={prepare} loading={busy} disabled={!signer} className="flex-1">
+            {busy ? (phase === "preparing" ? "Preparing transaction…" : "Signing & submitting…") : `Prepare: ${config.title}`}
           </Button>
         )}
       </div>

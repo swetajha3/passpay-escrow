@@ -29,7 +29,7 @@ export default function ErrorPage({
   return (
     <PageShell>
     <div className="mx-auto flex w-full max-w-md flex-col gap-5 py-10">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/15 text-red-300">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/15 text-rose-300">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -58,13 +58,13 @@ export default function ErrorPage({
         <button
           type="button"
           onClick={() => retry()}
-          className="min-h-10 flex-1 rounded-lg bg-blue-600 px-4 text-[13px] font-medium text-on-accent transition hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+          className="min-h-10 flex-1 rounded-lg bg-indigo-600 px-4 text-[13px] font-medium text-on-accent transition hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
         >
           Try again
         </button>
         <Link
           href="/"
-          className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-slate-800 px-4 text-[13px] font-medium text-slate-100 transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+          className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-slate-800 px-4 text-[13px] font-medium text-slate-100 transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
         >
           Back to PassPay
         </Link>
@@ -73,7 +73,7 @@ export default function ErrorPage({
         href={ISSUES_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-sm text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
+        className="text-sm text-indigo-400 underline underline-offset-2 transition hover:text-indigo-300"
       >
         Report this problem on GitHub<span className="sr-only"> (opens in a new tab)</span>
       </a>
@@ -81,7 +81,7 @@ export default function ErrorPage({
         Or email{" "}
         <a
           href={CONTACT_MAILTO}
-          className="break-all text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
+          className="break-all text-indigo-400 underline underline-offset-2 transition hover:text-indigo-300"
         >
           {CONTACT_EMAIL}
         </a>

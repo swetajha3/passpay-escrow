@@ -15,18 +15,40 @@
   /* Fixed text colours for use ON coloured fills; never re-mapped. */
   --color-on-accent: #fff;
   --color-on-bright: oklch(12.9% 0.042 264.695);
+
+  /* Surfaces: canvas < surface (cards) < raised (insets, controls). */
+  --color-canvas: #0b0f17;
+  --color-surface: #111827;
+  --color-raised: #161e2e;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+
+  /* Primary action: electric indigo. */
+  --color-brand: #6366f1;
+  --color-brand-deep: #4f46e5;
 }
 
 :root {
   color-scheme: dark;
-  --background: #020617; /* slate-950 */
+  --background: #0b0f17;
   --foreground: #e2e8f0; /* slate-200 */
+
+  /* Older pages written with slate utilities sit on the same surfaces. */
+  --color-slate-950: #0b0f17;
+  --color-slate-900: #111827;
+  --color-slate-800: #1c2536;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --background: oklch(98.4% 0.003 247.858);
+  --background: #f5f6fa;
   --foreground: oklch(27.9% 0.041 260.031);
+
+  --color-canvas: #f5f6fa;
+  --color-surface: #ffffff;
+  --color-raised: #f0f2f8;
+  --color-line: rgb(15 23 42 / 0.09);
+  --color-line-strong: rgb(15 23 42 / 0.16);
 
   /* Neutrals: surfaces get lighter as the dark scale gets darker. */
   --color-white: oklch(12.9% 0.042 264.695);
@@ -39,15 +61,13 @@
   --color-slate-700: oklch(86.9% 0.022 252.894);
   --color-slate-800: oklch(92.9% 0.013 255.508);
   --color-slate-900: oklch(100% 0 0);
-  --color-slate-950: oklch(98.4% 0.003 247.858);
+  --color-slate-950: #f5f6fa;
 
   /* Accents: the pale text tints used on dark become deep tints on light. */
-  --color-blue-100: oklch(37.9% 0.146 265.522);
-  --color-blue-200: oklch(42.4% 0.199 265.638);
-  --color-blue-300: oklch(48.8% 0.243 264.376);
-  --color-blue-400: oklch(54.6% 0.245 262.881);
+  --color-indigo-100: oklch(35.9% 0.144 278.697);
   --color-indigo-200: oklch(39.8% 0.195 277.366);
   --color-indigo-300: oklch(45.7% 0.24 277.023);
+  --color-indigo-400: oklch(51.1% 0.262 276.966);
   --color-emerald-200: oklch(43.2% 0.095 166.913);
   --color-emerald-300: oklch(50.8% 0.118 165.612);
   --color-emerald-400: oklch(59.6% 0.145 163.225);
@@ -55,16 +75,16 @@
   --color-amber-200: oklch(47.3% 0.137 46.201);
   --color-amber-300: oklch(55.5% 0.163 48.998);
   --color-amber-400: oklch(66.6% 0.179 58.318);
-  --color-red-200: oklch(44.4% 0.177 26.899);
-  --color-red-300: oklch(50.5% 0.213 27.518);
-  --color-red-400: oklch(57.7% 0.245 27.325);
+  --color-rose-200: oklch(45.5% 0.188 13.697);
+  --color-rose-300: oklch(51.4% 0.222 16.935);
+  --color-rose-400: oklch(58.6% 0.253 17.585);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 html {
@@ -82,13 +102,17 @@ body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.2s ease;
 }
 
 ::selection {
-  background: rgb(59 130 246 / 0.35);
+  background: rgb(99 102 241 / 0.35);
+}
+
+:where(input, textarea) {
+  caret-color: var(--color-brand);
 }
 
 /* Scrollbars: thin and theme-coloured everywhere. */
@@ -123,20 +147,70 @@ html {
   border: 2px solid var(--color-slate-900);
 }
 
-/* The mobile menu slides in from the left instead of popping up. */
+/* The menu slides in from the right instead of popping up. */
 dialog.drawer[open] {
   animation: drawer-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes drawer-in {
   from {
-    transform: translateX(-100%);
+    transform: translateX(100%);
   }
 }
 
 /* Amounts and countdowns line up digit by digit. */
-.tabular {
+.tabular,
+.font-mono {
   font-variant-numeric: tabular-nums;
+}
+
+/* Live dot: a soft ring that breathes out from a status dot. */
+.live-dot {
+  position: relative;
+}
+
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: currentColor;
+  animation: live-ring 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes live-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* Primary buttons: a faint top highlight so they read as pressable. */
+.btn-primary {
+  background-image: linear-gradient(180deg, #6366f1, #4f46e5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 6px 16px -6px rgb(79 70 229 / 0.55);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-image: linear-gradient(180deg, #7174f4, #5850ea);
+}
+
+/* Cards: a hairline border and a low, soft drop. */
+.card-shadow {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.03) inset,
+    0 12px 32px -16px rgb(0 0 0 / 0.6);
+}
+
+[data-theme="light"] .card-shadow {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -18px rgb(15 23 42 / 0.18);
 }
 
 /* Modal confirmation dialog backdrop. */

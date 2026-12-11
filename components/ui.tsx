@@ -20,7 +20,14 @@ export type IconName =
   | "external"
   | "key"
   | "lock"
-  | "arrowDown";
+  | "arrowDown"
+  | "fingerprint"
+  | "copy"
+  | "sparkle"
+  | "refresh"
+  | "clock"
+  | "send"
+  | "menu";
 
 const PATHS: Record<IconName, ReactNode> = {
   wallet: (
@@ -72,6 +79,41 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   arrowDown: <path d="M12 5v14M19 12l-7 7-7-7" />,
+  fingerprint: (
+    <>
+      <path d="M7.5 4.8A9 9 0 0 1 21 12.6" />
+      <path d="M3.5 9A9 9 0 0 1 5 6.4" />
+      <path d="M3 13.5v-1a9 9 0 0 1 .1-1.3" />
+      <path d="M6.5 19.5A12 12 0 0 1 6 12.5a6 6 0 0 1 11.3-2.8" />
+      <path d="M18 13.5c0 2.3-.3 4.6-1 6.5" />
+      <path d="M12 12.5c0 3-.6 5.9-1.8 8.5" />
+      <path d="M9 12.5a3 3 0 0 1 6 0c0 .9 0 1.8-.1 2.7" />
+      <path d="M14.4 18.5 14 20.5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h8" />
+    </>
+  ),
+  sparkle: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5" />,
+  refresh: (
+    <>
+      <path d="M20 11a8 8 0 0 0-14.6-4.5L4 8" />
+      <path d="M4 4v4h4" />
+      <path d="M4 13a8 8 0 0 0 14.6 4.5L20 16" />
+      <path d="M20 20v-4h-4" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  send: <path d="M5 12h14M13 6l6 6-6 6" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 };
 
 export function Icon({ name, className = "h-4 w-4" }: { name: IconName; className?: string }) {
@@ -100,41 +142,123 @@ export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
+/* ---------- Focus ring (shared) ---------- */
+
+export const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas";
+
 /* ---------- Button ---------- */
 
 const VARIANTS = {
-  primary: "bg-blue-600 text-on-accent hover:bg-blue-500 active:bg-blue-700",
-  secondary: "border border-slate-700 bg-slate-900 text-slate-100 hover:border-slate-600 hover:bg-slate-800",
-  success: "bg-emerald-600 text-on-accent hover:bg-emerald-500 active:bg-emerald-700",
-  warning: "bg-amber-500 text-on-bright hover:bg-amber-400 active:bg-amber-600",
-  ghost: "text-slate-300 hover:bg-slate-800 hover:text-white",
+  primary: "btn-primary text-on-accent",
+  secondary:
+    "border border-line-strong bg-raised text-slate-100 hover:border-indigo-400/50 hover:bg-indigo-500/10",
+  success: "bg-emerald-600 text-on-accent shadow-sm hover:bg-emerald-500 active:bg-emerald-700",
+  warning: "bg-amber-500 text-on-bright shadow-sm hover:bg-amber-400 active:bg-amber-600",
+  ghost: "text-slate-300 hover:bg-raised hover:text-white",
 } as const;
 
 export function Button({
   variant = "primary",
   size = "md",
   loading = false,
+  icon,
   className = "",
   children,
   disabled,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: keyof typeof VARIANTS;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   loading?: boolean;
+  /** Leading icon; replaced by a spinner while loading. */
+  icon?: IconName;
 }) {
-  const sizing = size === "sm" ? "min-h-8 px-3 py-1 text-xs" : "min-h-10 px-4 py-2 text-[13px]";
+  const sizing =
+    size === "sm"
+      ? "min-h-8 rounded-lg px-3 text-xs"
+      : size === "lg"
+        ? "min-h-12 rounded-xl px-5 text-[15px]"
+        : "min-h-11 rounded-xl px-4 text-sm";
   return (
     <button
       type="button"
       {...props}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-50 ${sizing} ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex select-none items-center justify-center gap-2 text-center font-medium transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:active:scale-100 ${focusRing} ${sizing} ${VARIANTS[variant]} ${className}`}
     >
-      {loading && <Spinner />}
+      {loading ? <Spinner /> : icon ? <Icon name={icon} className="h-4 w-4" /> : null}
       {children}
     </button>
+  );
+}
+
+/** A small rounded chip button for quick-fill actions ("Use Demo Roles"). */
+export function Chip({
+  icon = "sparkle",
+  className = "",
+  children,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: IconName }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border border-line bg-raised px-2.5 text-[12px] font-medium text-slate-300 transition-all duration-150 hover:border-indigo-400/50 hover:text-indigo-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${focusRing} ${className}`}
+    >
+      <Icon name={icon} className="h-3.5 w-3.5" />
+      {children}
+    </button>
+  );
+}
+
+/* ---------- Pill (status badge) ---------- */
+
+export type PillTone = "emerald" | "amber" | "rose" | "indigo" | "muted";
+
+const PILL_TONES: Record<PillTone, string> = {
+  emerald: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
+  amber: "border-amber-400/25 bg-amber-400/10 text-amber-300",
+  rose: "border-rose-400/25 bg-rose-400/10 text-rose-300",
+  indigo: "border-indigo-400/25 bg-indigo-400/10 text-indigo-300",
+  muted: "border-line bg-raised text-slate-400",
+};
+
+const DOT_TONES: Record<PillTone, string> = {
+  emerald: "bg-emerald-400",
+  amber: "bg-amber-400",
+  rose: "bg-rose-400",
+  indigo: "bg-indigo-400",
+  muted: "bg-slate-500",
+};
+
+export function Pill({
+  tone = "muted",
+  dot = false,
+  live = false,
+  className = "",
+  children,
+}: {
+  tone?: PillTone;
+  dot?: boolean;
+  /** Animate the dot (for "connected / polling" states). */
+  live?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${PILL_TONES[tone]} ${className}`}
+    >
+      {dot && (
+        <span
+          aria-hidden="true"
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT_TONES[tone]} ${live ? "live-dot text-current" : ""}`}
+        />
+      )}
+      {children}
+    </span>
   );
 }
 
@@ -147,6 +271,7 @@ export function Card({
   description,
   action,
   children,
+  className = "",
 }: {
   id: string;
   icon?: IconName;
@@ -154,38 +279,46 @@ export function Card({
   description?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
+  className?: string;
 }) {
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="space-y-7 rounded-2xl border border-slate-800/70 p-6 sm:p-8"
+      className={`card-shadow space-y-5 rounded-2xl border border-line bg-surface p-5 sm:p-6 ${className}`}
     >
       <div className="flex items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          {icon && <Icon name={icon} className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />}
-          <div>
-            <h2 id={`${id}-heading`} className="text-[15px] font-medium text-white">
+        <div className="flex min-w-0 items-start gap-3">
+          {icon && (
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-300 ring-1 ring-inset ring-indigo-400/20">
+              <Icon name={icon} className="h-[18px] w-[18px]" />
+            </span>
+          )}
+          <div className="min-w-0">
+            <h2 id={`${id}-heading`} className="text-base font-semibold tracking-tight text-white">
               {title}
             </h2>
             {description && (
-              <p className="mt-2 max-w-prose text-[13px] leading-relaxed text-slate-400">{description}</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-slate-400">{description}</p>
             )}
           </div>
         </div>
-        {action}
+        {action && <div className="shrink-0">{action}</div>}
       </div>
       {children}
     </section>
   );
 }
 
+/** A recessed area inside a card (never a card inside a card). */
+export const insetClass = "rounded-xl bg-raised ring-1 ring-inset ring-line";
+
 /* ---------- Alert ---------- */
 
 const ALERT_TONES = {
-  error: { box: "border-red-500/40 bg-red-500/10 text-red-200", icon: "alert" as const },
-  warning: { box: "border-amber-500/40 bg-amber-500/10 text-amber-200", icon: "alert" as const },
-  info: { box: "border-blue-500/30 bg-blue-500/10 text-blue-200", icon: "info" as const },
-  success: { box: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200", icon: "check" as const },
+  error: { box: "border-rose-400/25 bg-rose-500/10 text-rose-200", icon: "alert" as const },
+  warning: { box: "border-amber-400/25 bg-amber-500/10 text-amber-200", icon: "alert" as const },
+  info: { box: "border-indigo-400/25 bg-indigo-500/10 text-indigo-200", icon: "info" as const },
+  success: { box: "border-emerald-400/25 bg-emerald-500/10 text-emerald-200", icon: "check" as const },
 };
 
 export function Alert({
@@ -199,11 +332,28 @@ export function Alert({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`flex gap-3 rounded-lg border px-3.5 py-3 text-[13px] leading-relaxed ${style.box}`}
+      className={`flex gap-3 rounded-xl border px-3.5 py-3 text-[13px] leading-relaxed ${style.box}`}
     >
       <Icon name={style.icon} className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0 flex-1 space-y-1 break-words">{children}</div>
     </div>
+  );
+}
+
+/* ---------- Explorer link for a transaction hash ---------- */
+
+export function TxLink({ hash, className = "" }: { hash: string; className?: string }) {
+  return (
+    <a
+      href={explorerTxUrl(hash)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex items-center gap-1 rounded font-mono text-xs underline underline-offset-2 transition hover:opacity-80 ${focusRing} ${className}`}
+    >
+      {hash.slice(0, 8)}…{hash.slice(-4)}
+      <Icon name="external" className="h-3 w-3" />
+      <span className="sr-only"> (opens Stellar Expert)</span>
+    </a>
   );
 }
 
@@ -227,43 +377,22 @@ export function ProgressLine({
   if (!busy && tone !== "info") {
     return (
       <Alert tone={tone}>
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="break-all">{text}</span>
-          {hash && (
-            <>
-              <a
-                href={explorerTxUrl(hash)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs underline underline-offset-2"
-              >
-                {hash.slice(0, 8)}…
-                <Icon name="external" className="h-3 w-3" />
-                <span className="sr-only"> (opens Stellar Expert)</span>
-              </a>
-              <CopyButton value={hash} label="transaction hash" />
-            </>
-          )}
-        </p>
+        <p className="break-words">{text}</p>
+        {hash && (
+          <p className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="opacity-80">View on Stellar Expert</span>
+            <TxLink hash={hash} />
+            <CopyButton value={hash} label="transaction hash" />
+          </p>
+        )}
       </Alert>
     );
   }
   return (
     <p role="status" className="flex flex-wrap items-center gap-2 text-[13px] text-slate-400">
-      {busy && <Spinner className="h-4 w-4 text-blue-300" />}
-      <span className="break-all">{text}</span>
-      {hash && (
-        <a
-          href={explorerTxUrl(hash)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-mono text-xs text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
-        >
-          {hash.slice(0, 8)}…
-          <Icon name="external" className="h-3 w-3" />
-          <span className="sr-only"> (opens Stellar Expert)</span>
-        </a>
-      )}
+      {busy && <Spinner className="h-4 w-4 text-indigo-300" />}
+      <span className="break-words">{text}</span>
+      {hash && <TxLink hash={hash} className="text-indigo-300" />}
       {hash && <CopyButton value={hash} label="transaction hash" />}
     </p>
   );
@@ -290,23 +419,23 @@ export function ReviewPanel({
   return (
     <div
       className={`space-y-4 rounded-xl border p-4 ${
-        allPass ? "border-emerald-500/30 bg-emerald-500/5" : "border-red-500/40 bg-red-500/5"
+        allPass ? "border-emerald-400/25 bg-emerald-500/[0.06]" : "border-rose-400/30 bg-rose-500/[0.07]"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <span
-            className={`flex h-8 w-8 items-center justify-center rounded-full ${
-              allPass ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/15 text-red-300"
+            className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+              allPass ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"
             }`}
           >
-            <Icon name={allPass ? "shield" : "alert"} className="h-4 w-4" />
+            <Icon name={allPass ? "shield" : "alert"} className="h-[18px] w-[18px]" />
           </span>
           <div>
-            <h4 className={`font-semibold ${allPass ? "text-emerald-300" : "text-red-300"}`}>
+            <h4 className={`text-sm font-semibold ${allPass ? "text-emerald-200" : "text-rose-200"}`}>
               {allPass ? `${subject} review passed` : `${subject} review FAILED. Do not sign.`}
             </h4>
-            <p className="text-xs text-slate-400">
+            <p className="tabular text-xs text-slate-400">
               {passed}/{checks.length} checks passed · not signed yet
             </p>
           </div>
@@ -314,20 +443,20 @@ export function ReviewPanel({
         {aside}
       </div>
 
-      <ul className="space-y-1.5 text-sm">
+      <ul className="space-y-1.5 text-[13px]">
         {checks.map((check) => (
           <li key={check.label} className="flex gap-2">
             <Icon
               name={check.ok ? "check" : "x"}
-              className={`mt-0.5 h-4 w-4 shrink-0 ${check.ok ? "text-emerald-400" : "text-red-400"}`}
+              className={`mt-0.5 h-4 w-4 shrink-0 ${check.ok ? "text-emerald-400" : "text-rose-400"}`}
             />
             <span className="min-w-0">
-              <span className={check.ok ? "text-slate-200" : "font-medium text-red-200"}>
+              <span className={check.ok ? "text-slate-200" : "font-medium text-rose-200"}>
                 {check.label}
               </span>
               <span className="sr-only">{check.ok ? " passed" : " failed"}</span>
               {check.detail && (
-                <span className="ml-1 break-all font-mono text-xs text-slate-500">
+                <span className="ml-1 break-all font-mono text-[11px] text-slate-500">
                   {check.detail}
                 </span>
               )}
@@ -344,24 +473,30 @@ export function ReviewPanel({
 /* ---------- Form field ---------- */
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-800 bg-transparent px-3 py-2.5 text-[13px] text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 disabled:opacity-60";
+  "w-full rounded-xl border border-line-strong bg-raised px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition-all duration-150 hover:border-slate-500/50 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-55";
 
 export function Field({
   id,
   label,
   hint,
+  action,
   children,
 }: {
   id: string;
   label: string;
   hint?: string;
+  /** Shown at the right of the label row (e.g. a quick-fill chip). */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-[13px] text-slate-300">
-        {label}
-      </label>
+      <div className="mb-1.5 flex min-h-7 items-center justify-between gap-2">
+        <label htmlFor={id} className="text-[13px] font-medium text-slate-300">
+          {label}
+        </label>
+        {action}
+      </div>
       {children}
       {hint && <p className="mt-1.5 text-[12px] text-slate-500">{hint}</p>}
     </div>

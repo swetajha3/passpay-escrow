@@ -20,7 +20,7 @@ import {
 import { fetchEscrowSummary, type EscrowSummary } from "@/lib/escrow-status";
 import type { FystackWallet } from "@/lib/fystack-wallets";
 import { shortAddress } from "../CopyButton";
-import { Alert, Button, Field, inputClass, ProgressLine, ReviewPanel } from "../ui";
+import { Alert, Button, Chip, Field, inputClass, ProgressLine, ReviewPanel } from "../ui";
 import { useConfirm } from "../ConfirmDialog";
 
 type Phase = "edit" | "preparing" | "review" | "signing" | "confirming";
@@ -203,7 +203,14 @@ export function CreateEscrowForm({
 
   return (
     <div className="space-y-4">
-      <Field id="escrow-sender" label="Your wallet (approver & release signer)">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[12px] text-slate-500">Testnet · Single release · USDC</p>
+        <Chip onClick={applyDemoRoles} disabled={locked}>
+          Use Demo Roles
+        </Chip>
+      </div>
+
+      <Field id="escrow-sender" label="Your wallet (approver, release signer & platform)">
         <select
           id="escrow-sender"
           value={sender?.id ?? ""}
@@ -247,12 +254,7 @@ export function CreateEscrowForm({
         </Field>
       </div>
 
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-200">Roles</h3>
-        <Button variant="secondary" size="sm" onClick={applyDemoRoles} disabled={locked}>
-          Use Demo Roles
-        </Button>
-      </div>
+      <h3 className="pt-2 text-[13px] font-semibold text-slate-200">Roles</h3>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {(
@@ -276,13 +278,8 @@ export function CreateEscrowForm({
           </Field>
         ))}
       </div>
-      <p id="escrow-address-hint" className="-mt-2 text-xs text-slate-500">
+      <p id="escrow-address-hint" className="-mt-1 text-[12px] text-slate-500">
         Each role is a Stellar address: starts with G, 56 characters.
-      </p>
-
-      <p className="rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs text-slate-400">
-        Stellar Testnet · Single release · USDC · Your wallet is the approver,
-        release signer and platform.
       </p>
 
       {problems.length > 0 && (
@@ -310,7 +307,7 @@ export function CreateEscrowForm({
       <div className="flex flex-col gap-2 sm:flex-row">
         {phase === "review" && prepared ? (
           <>
-            <Button variant="success" onClick={sign} disabled={!allChecksPass} className="flex-1">
+            <Button icon="fingerprint" onClick={sign} disabled={!allChecksPass} className="flex-1">
               Authorize & sign: Deploy escrow
             </Button>
             <Button variant="secondary" onClick={backToEdit}>
@@ -318,8 +315,8 @@ export function CreateEscrowForm({
             </Button>
           </>
         ) : (
-          <Button onClick={prepare} loading={busy} disabled={!sender} className="flex-1">
-            {busy ? "Working…" : "Prepare escrow deployment"}
+          <Button size="lg" icon="send" onClick={prepare} loading={busy} disabled={!sender} className="flex-1">
+            {busy ? (phase === "preparing" ? "Preparing deployment…" : "Signing & submitting…") : "Prepare escrow deployment"}
           </Button>
         )}
       </div>

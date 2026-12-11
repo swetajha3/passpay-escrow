@@ -11,8 +11,8 @@ import { Faq } from "@/components/Faq";
 
 const TABS = [
   { id: "wallet", label: "Wallet", icon: "wallet" },
-  { id: "escrow", label: "Send & Escrow", icon: "shield" },
-  { id: "pay", label: "Pay Local QR", icon: "qr" },
+  { id: "escrow", label: "Escrow", icon: "shield" },
+  { id: "pay", label: "QR Pay", icon: "qr" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -49,7 +49,7 @@ export default function Home() {
     history.replaceState(null, "", `#${id}`);
     // replaceState does not fire hashchange, so notify subscribers.
     window.dispatchEvent(new HashChangeEvent("hashchange"));
-    window.scrollTo({ top: 0 });
+    if (window.scrollY > 120) window.scrollTo({ top: 0 });
   }
 
   return (
@@ -63,7 +63,7 @@ export default function Home() {
       </p>
 
       {/* Panels stay mounted so in-progress state survives switching sections. */}
-      <section id="panel-wallet" aria-label="Wallet" hidden={activeTab !== "wallet"}>
+      <section id="panel-wallet" role="tabpanel" aria-labelledby="tab-wallet" hidden={activeTab !== "wallet"}>
         <WalletTab
           passkeyAddress={passkeyAddress}
           onPasskeyAddress={setPasskeyAddress}
@@ -76,11 +76,11 @@ export default function Home() {
         />
       </section>
 
-      <section id="panel-escrow" aria-label="Send and escrow" hidden={activeTab !== "escrow"}>
+      <section id="panel-escrow" role="tabpanel" aria-labelledby="tab-escrow" hidden={activeTab !== "escrow"}>
         <EscrowTab wallets={wallets} activeWalletId={activeWalletId} />
       </section>
 
-      <section id="panel-pay" aria-label="Pay local QR" hidden={activeTab !== "pay"}>
+      <section id="panel-pay" role="tabpanel" aria-labelledby="tab-pay" hidden={activeTab !== "pay"}>
         <QrPayTab wallets={wallets} activeWalletId={activeWalletId} balances={balances} />
       </section>
 
