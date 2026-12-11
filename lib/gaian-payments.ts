@@ -31,6 +31,8 @@ export type ParsedQr = {
   amount?: number | string | null;
   currency?: string;
   purpose?: string;
+  /** Demo data shown because the Gaian sandbox was unreachable. */
+  simulated?: boolean;
 };
 
 export type Quote = {
@@ -44,6 +46,8 @@ export type Quote = {
   minimumFeeUsd?: string;
   tenantFeeUsd?: string;
   expiresAt: string;
+  /** Demo data shown because the Gaian sandbox was unreachable. */
+  simulated?: boolean;
 };
 
 export type Order = {
@@ -112,6 +116,70 @@ export const parseQr = (qrString: string) =>
 
 export const createQuote = (qrString: string, amount: number, fromAddress: string) =>
   callGaian<Quote>("/api/gaian/quote", post({ qrString, amount, fromAddress }));
+
+/* ---------- Demo fallback (sample VietQR only) ---------- */
+
+/** Gaian (or its sandbox gateway) failed on its side: 5xx or unreachable. */
+export function isGaianOutage(error: unknown) {
+  return (
+    error instanceof GaianApiError &&
+    (error.code === "GAIAN_UNREACHABLE" || /^HTTP_5\d\d$/.test(error.code))
+  );
+}
+
+/** Illustrative rate for the demo quote; not a market rate. */
+const DEMO_VND_PER_USDC = 25400;
+
+/**
+ * Reads a QR through Gaian. If Gaian is down and this is the sample
+ * VietQR, returns what the sample encodes (VietQR, bank BIN 970407,
+ * VND, no amount), marked simulated. A real merchant QR never gets
+ * demo data.
+ */
+export async function parseQrOrDemo(qrString: string): Promise<ParsedQr> {
+  try {
+    return await parseQr(qrString);
+  } catch (error) {
+    if (qrString !== SAMPLE_VIETQR || !isGaianOutage(error)) throw error;
+    return {
+      isValid: true,
+      country: "VN",
+      qrProvider: "VietQR",
+      bankBin: "970407",
+      beneficiaryName: "Sample merchant",
+      amount: null,
+      currency: "VND",
+      simulated: true,
+    };
+  }
+}
+
+/**
+ * Gets a 120-second quote. Same fallback rule as parseQrOrDemo: only for
+ * the sample VietQR during a Gaian outage. A simulated quote can never be
+ * turned into an order.
+ */
+export async function createQuoteOrDemo(
+  qrString: string,
+  amount: number,
+  fromAddress: string,
+): Promise<Quote> {
+  try {
+    return await createQuote(qrString, amount, fromAddress);
+  } catch (error) {
+    if (qrString !== SAMPLE_VIETQR || !isGaianOutage(error)) throw error;
+    return {
+      quoteId: "demo-quote",
+      fiatAmount: amount,
+      fiatCurrency: "VND",
+      settlementAmount: (amount / DEMO_VND_PER_USDC).toFixed(2),
+      settlementCurrency: "USDC",
+      exchangeRate: String(DEMO_VND_PER_USDC),
+      expiresAt: new Date(Date.now() + 120_000).toISOString(),
+      simulated: true,
+    };
+  }
+}
 
 export const placeOrder = (quoteId: string) =>
   callGaian<Order>("/api/gaian/order", post({ quoteId }));

@@ -2,13 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  createQuote,
+  createQuoteOrDemo,
   GaianApiError,
   getOrderStatus,
   isTerminalStatus,
   msUntil,
   ORDER_STATUS_LABELS,
-  parseQr,
+  parseQrOrDemo,
   placeOrder,
   SAMPLE_VIETQR,
   verifyGaianPayment,
@@ -192,7 +192,7 @@ export function QrPayTab({
     setParsed(null);
     resetAfterQr();
     try {
-      const result = await parseQr(qrString.trim());
+      const result = await parseQrOrDemo(qrString.trim());
       if (result.isValid === false) throw new Error("Gaian says this QR code is not valid.");
       setParsed(result);
       if (result.amount && Number(result.amount) > 0) setAmount(String(result.amount));
@@ -215,7 +215,7 @@ export function QrPayTab({
     setOrder(null);
     setChecks([]);
     try {
-      const result = await createQuote(qrString.trim(), value, payer.address);
+      const result = await createQuoteOrDemo(qrString.trim(), value, payer.address);
       setNow(Date.now());
       setQuote(result);
     } catch (err) {
@@ -227,7 +227,8 @@ export function QrPayTab({
   }
 
   async function placeAndReview() {
-    if (!quote || !payer || quoteExpired) return;
+    // A simulated quote has no real order behind it: never place one.
+    if (!quote || !payer || quoteExpired || quote.simulated) return;
     setPhase("ordering");
     setError("");
     try {
@@ -372,6 +373,7 @@ export function QrPayTab({
 
   const allChecksPass = checks.length > 0 && checks.every((c) => c.ok);
   const locked = busy || phase === "review";
+  const simulated = !!(parsed?.simulated || quote?.simulated);
 
   return (
     <div className="space-y-5">
@@ -381,6 +383,22 @@ export function QrPayTab({
         title="Pay Local QR"
         description="Paste a merchant QR, lock a 120-second quote and pay in USDC. The merchant receives local currency via Gaian (sandbox)."
       >
+        {simulated && (
+          <div
+            role="status"
+            className="flex items-start gap-3 rounded-xl border border-amber-400/25 bg-amber-500/[0.08] px-3.5 py-3"
+          >
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+            <div className="min-w-0 text-[13px] leading-relaxed">
+              <p className="font-medium text-amber-200">Demo Fallback Active — Gaian Sandbox Unreachable</p>
+              <p className="text-amber-200/75">
+                Showing sample data so you can see the flow. The rate is illustrative, and ordering is off
+                until Gaian responds.
+              </p>
+            </div>
+          </div>
+        )}
+
         {wallets.length === 0 && (
           <Alert tone="warning">Load your Fystack wallets in the Wallet tab to pay.</Alert>
         )}
@@ -446,9 +464,15 @@ export function QrPayTab({
                   {parsed.beneficiaryName || "Unnamed beneficiary"}
                 </p>
               </div>
-              <Pill tone="emerald" dot>
-                Verified by Gaian
-              </Pill>
+              {parsed.simulated ? (
+                <Pill tone="amber" dot>
+                  Demo data
+                </Pill>
+              ) : (
+                <Pill tone="emerald" dot>
+                  Verified by Gaian
+                </Pill>
+              )}
             </div>
             <dl className="mx-4 border-t border-dashed border-line-strong py-2">
               <ReceiptRow label="Bank">{parsed.bankName || parsed.bankBin || "—"}</ReceiptRow>
@@ -590,11 +614,11 @@ export function QrPayTab({
                     size="lg"
                     onClick={placeAndReview}
                     loading={phase === "ordering"}
-                    disabled={busy}
+                    disabled={busy || !!quote.simulated}
                     icon="send"
                     className="flex-1"
                   >
-                    {phase === "ordering" ? "Preparing…" : "Place Order"}
+                    {phase === "ordering" ? "Preparing…" : quote.simulated ? "Place Order · needs live Gaian" : "Place Order"}
                   </Button>
                   <Button
                     variant="secondary"
