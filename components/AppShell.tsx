@@ -7,7 +7,6 @@ import { CopyButton, shortAddress } from "./CopyButton";
 import { LogoLink } from "./SiteNav";
 import { SiteFooter } from "./SiteFooter";
 import { SmartLink } from "./SmartLink";
-import { ThemeToggle } from "./ThemeToggle";
 import { focusRing, Icon, type IconName } from "./ui";
 
 /** The home page's steps, shown as a segmented control. */
@@ -106,10 +105,6 @@ function MenuDrawer() {
           </nav>
 
           <div className="mt-auto space-y-3 border-t border-line pt-5 text-[13px] text-slate-500">
-            <div className="flex items-center justify-between">
-              Appearance
-              <ThemeToggle />
-            </div>
             <a href={CONTACT_MAILTO} className={`block break-all rounded transition hover:text-white ${focusRing}`}>
               {CONTACT_EMAIL}
             </a>
@@ -303,9 +298,6 @@ export function AppShell({
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2.5 py-1 text-[11px] font-medium text-emerald-300">
               <span aria-hidden="true" className="live-dot h-1.5 w-1.5 rounded-full bg-emerald-400 text-emerald-400" />
               Stellar Testnet
-            </span>
-            <span className="hidden sm:block">
-              <ThemeToggle />
             </span>
             <MenuDrawer />
           </div>

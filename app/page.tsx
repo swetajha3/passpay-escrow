@@ -2,7 +2,6 @@ import Link from "next/link";
 import { TypingTagline } from "@/components/landing/TypingTagline";
 import { LogoLink } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { Icon } from "@/components/ui";
 
 const TAGLINE = "Pay with a fingerprint. Release only when the work is done.";
@@ -12,7 +11,6 @@ export default function Landing() {
     <div className="flex min-h-screen flex-col text-slate-100">
       <header className="animate-slide-down mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <LogoLink />
-        <ThemeToggle />
       </header>
 
       <main id="main" className="flex flex-1 items-center px-4 py-16 sm:px-6">

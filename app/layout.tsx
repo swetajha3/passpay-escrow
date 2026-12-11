@@ -36,20 +36,20 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0c0c0c",
-  colorScheme: "dark light",
+  colorScheme: "dark",
 };
 
 /*
- * Runs before first paint so the saved theme never flashes. Dark is the
- * default. Printing always uses the light theme, then restores the choice.
- * Kept tiny and dependency-free; the toggle is components/ThemeToggle.tsx.
+ * PassPay is dark only. The light theme is kept for printing: the page
+ * switches to it just before printing and back afterwards. The old saved
+ * choice from the removed theme toggle is cleared.
  */
 const THEME_SCRIPT = `(function(){
-var d=document.documentElement,k="passpay-theme";
-function get(){try{return localStorage.getItem(k)==="light"?"light":"dark"}catch(e){return "dark"}}
-d.dataset.theme=get();
-addEventListener("beforeprint",function(){d.dataset.print=d.dataset.theme;d.dataset.theme="light"});
-addEventListener("afterprint",function(){d.dataset.theme=d.dataset.print||get();delete d.dataset.print});
+var d=document.documentElement;
+try{localStorage.removeItem("passpay-theme")}catch(e){}
+d.dataset.theme="dark";
+addEventListener("beforeprint",function(){d.dataset.theme="light"});
+addEventListener("afterprint",function(){d.dataset.theme="dark"});
 })();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
