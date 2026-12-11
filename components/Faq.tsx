@@ -45,7 +45,7 @@ export function Faq() {
       <div className="mt-4 divide-y divide-slate-800/70">
         {QUESTIONS.map(({ q, a }) => (
           <details key={q} className="group py-1">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-3.5 text-[13px] text-slate-200 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-3.5 text-[13px] text-slate-200 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 [&::-webkit-details-marker]:hidden">
               {q}
               <svg
                 viewBox="0 0 24 24"
@@ -70,14 +70,14 @@ export function Faq() {
           href={ISSUES_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
+          className="font-medium text-indigo-400 underline underline-offset-2 transition hover:text-indigo-300"
         >
           Ask on GitHub<span className="sr-only"> (opens in a new tab)</span>
         </a>{" "}
         or email{" "}
         <a
           href={CONTACT_MAILTO}
-          className="break-all font-medium text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
+          className="break-all font-medium text-indigo-400 underline underline-offset-2 transition hover:text-indigo-300"
         >
           {CONTACT_EMAIL}
         </a>

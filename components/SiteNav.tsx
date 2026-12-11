@@ -19,12 +19,12 @@ export function LogoLink({
 }) {
   const content = (
     <>
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 text-on-accent">
+      <span className="btn-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-on-accent">
         <Icon name="shield" className="h-4 w-4" />
       </span>
       <span className="min-w-0 leading-tight">
-        <span className="block text-[15px] font-semibold tracking-tight text-white">
-          PassPay
+        <span className="block text-[15px] font-semibold tracking-[-0.02em] text-white">
+          passpay<span className="text-slate-500">-escrow</span>
         </span>
         {subtitle && (
           <span className="hidden text-[11px] text-slate-400 min-[400px]:block">
@@ -35,7 +35,7 @@ export function LogoLink({
     </>
   );
   const className =
-    "flex min-w-0 items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+    "flex min-w-0 items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400";
 
   if (onHome) {
     return (

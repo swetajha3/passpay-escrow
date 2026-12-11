@@ -57,7 +57,7 @@ The differentiator is the combination of all three: escrow protection, seedless 
 - Name: **PassPay**.
 - Product language: "seedless", "escrow-protected", "local QR".
 - Always be honest about network state: it is testnet and sandbox, with no real funds.
-- **Standing visual preference (chosen 2026-12-11):** the category standard, executed at the polish of Wise, Revolut, Stripe and Mercury. That means one brand colour (teal), a dark-first interface with a matching light mode, and no quirky motifs. It must not feel like an old bank, playful or gamified, or a generic SaaS dashboard.
+- **Standing visual preference (updated 2026-12-11):** the category standard, executed at the polish of Stripe Checkout, Phantom, Wise and Revolut. That means one brand colour (electric indigo, #6366F1 to #4F46E5), with emerald for completed or released, amber for pending, and rose for expired or disputed. It is dark-first (#0B0F17 canvas, #111827 and #161E2E cards, hairline borders), has a matching light mode, and uses no quirky motifs. Inter is the interface font; JetBrains Mono is for addresses, amounts, hashes and timers. It must not feel like an old bank, playful or gamified, or a generic SaaS dashboard.
 
 ## Evidence on Hand
 

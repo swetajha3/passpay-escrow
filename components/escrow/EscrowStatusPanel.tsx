@@ -3,112 +3,135 @@
 import {
   ESCROW_STEPS,
   explorerContractUrl,
-  explorerTxUrl,
   type EscrowSummary,
 } from "@/lib/escrow-status";
 import { CopyButton, shortAddress } from "../CopyButton";
-import { Icon, UpdatedAt } from "../ui";
+import { focusRing, Icon, insetClass, Pill, TxLink, UpdatedAt, type PillTone } from "../ui";
 
-function Badge({
-  tone,
-  children,
-}: {
-  tone: "green" | "amber" | "red" | "blue" | "slate";
-  children: React.ReactNode;
-}) {
-  const tones = {
-    green: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
-    amber: "border-amber-500/40 bg-amber-500/10 text-amber-300",
-    red: "border-red-500/40 bg-red-500/10 text-red-300",
-    blue: "border-blue-500/40 bg-blue-500/10 text-blue-300",
-    slate: "border-slate-600 bg-slate-800 text-slate-300",
-  };
+/** Short display names for the five lifecycle steps. */
+const SHORT_LABELS: Record<(typeof ESCROW_STEPS)[number]["id"], string> = {
+  deploy: "Deploy",
+  fund: "Fund",
+  milestone: "Complete",
+  approve: "Approve",
+  release: "Release",
+};
+
+/** Horizontal five-step lifecycle stepper. */
+function Stepper({ escrow }: { escrow: EscrowSummary }) {
+  const currentIndex = ESCROW_STEPS.findIndex((step) => !escrow.done[step.id]);
+  const completed = currentIndex === -1 ? ESCROW_STEPS.length : currentIndex;
+
   return (
-    <span
-      className={`rounded-full border px-3 py-1 text-xs font-medium ${tones[tone]}`}
+    <ol
+      aria-label={`Escrow progress: ${completed} of ${ESCROW_STEPS.length} steps done`}
+      className="grid grid-cols-5"
     >
-      {children}
-    </span>
+      {ESCROW_STEPS.map((step, index) => {
+        const isDone = escrow.done[step.id];
+        const isCurrent = index === currentIndex;
+        const lineDone = index < completed;
+        return (
+          <li
+            key={step.id}
+            aria-current={isCurrent ? "step" : undefined}
+            className="relative flex flex-col items-center gap-2 text-center"
+          >
+            {/* Connector to the next step. */}
+            {index < ESCROW_STEPS.length - 1 && (
+              <span
+                aria-hidden="true"
+                className={`absolute left-[calc(50%+1.25rem)] right-[calc(-50%+1.25rem)] top-[0.9375rem] h-0.5 rounded-full transition-colors duration-300 ${
+                  lineDone ? "bg-emerald-400/70" : "bg-line-strong"
+                }`}
+              />
+            )}
+            <span
+              aria-hidden="true"
+              className={`relative flex h-8 w-8 items-center justify-center rounded-full font-mono text-xs font-semibold transition-all duration-300 ${
+                isDone
+                  ? "bg-emerald-500 text-on-bright"
+                  : isCurrent
+                    ? "bg-brand text-on-accent ring-4 ring-indigo-500/25"
+                    : "bg-raised text-slate-500 ring-1 ring-inset ring-line-strong"
+              }`}
+            >
+              {isDone ? <Icon name="check" className="h-4 w-4" /> : index + 1}
+            </span>
+            <span
+              className={`text-[11px] font-medium sm:text-xs ${
+                isDone ? "text-emerald-300" : isCurrent ? "text-white" : "text-slate-500"
+              }`}
+            >
+              {SHORT_LABELS[step.id]}
+              <span className="sr-only">
+                {isDone ? " (done)" : isCurrent ? " (next)" : " (pending)"}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
-function Stepper({ escrow }: { escrow: EscrowSummary }) {
-  const currentIndex = ESCROW_STEPS.findIndex((step) => !escrow.done[step.id]);
-  const completed =
-    currentIndex === -1 ? ESCROW_STEPS.length : currentIndex;
-
+/** The four on-chain status flags as compact colour-coded pills. */
+function Flags({ escrow }: { escrow: EscrowSummary }) {
+  const flags: { label: string; on: boolean; tone: PillTone }[] = [
+    { label: "approved", on: escrow.allApproved, tone: "emerald" },
+    { label: "dispute", on: escrow.isDisputed, tone: "rose" },
+    { label: "released", on: escrow.released, tone: "emerald" },
+    { label: "resolved", on: escrow.disputeResolved, tone: "amber" },
+  ];
   return (
-    <div>
-      <div
-        className="h-2 overflow-hidden rounded-full bg-slate-800"
-        role="progressbar"
-        aria-label="Escrow progress"
-        aria-valuemin={0}
-        aria-valuemax={ESCROW_STEPS.length}
-        aria-valuenow={completed}
-      >
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all"
-          style={{ width: `${(completed / ESCROW_STEPS.length) * 100}%` }}
-        />
-      </div>
+    <ul aria-label="Status flags" className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+      {flags.map((flag) => (
+        <li key={flag.label}>
+          <Pill tone={flag.on ? flag.tone : "muted"} dot className="font-mono text-[11px]">
+            <span>
+              {flag.label}
+              <span className={flag.on ? "" : "text-slate-500"}>: {flag.on ? "true" : "false"}</span>
+            </span>
+          </Pill>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-      <ol className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-5">
-        {ESCROW_STEPS.map((step, index) => {
-          const isDone = escrow.done[step.id];
-          const isCurrent = index === currentIndex;
-          return (
-            <li
-              key={step.id}
-              aria-current={isCurrent ? "step" : undefined}
-              className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm sm:flex-col sm:text-center ${
-                isDone
-                  ? "border-emerald-600/50 bg-emerald-600/10 text-emerald-200"
-                  : isCurrent
-                    ? "border-blue-500 bg-blue-500/10 text-blue-200"
-                    : "border-slate-700 text-slate-400"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                  isDone
-                    ? "bg-emerald-500 text-on-bright"
-                    : isCurrent
-                      ? "bg-blue-500 text-on-accent"
-                      : "bg-slate-700 text-slate-300"
-                }`}
-              >
-                {isDone ? <Icon name="check" className="h-3.5 w-3.5" /> : index + 1}
-              </span>
-              <span>
-                {step.label}
-                <span className="sr-only">
-                  {isDone ? " (done)" : isCurrent ? " (next)" : " (pending)"}
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+/** Stepper + flags, shown above the next action. */
+export function EscrowProgress({
+  escrow,
+  checkedAt,
+}: {
+  escrow: EscrowSummary;
+  checkedAt: number | null;
+}) {
+  return (
+    <div className={`${insetClass} space-y-5 p-4 sm:p-5`}>
+      <Stepper escrow={escrow} />
+      <div className="space-y-2.5 border-t border-line pt-4">
+        <Flags escrow={escrow} />
+        <UpdatedAt at={checkedAt} label="As of" />
+      </div>
     </div>
   );
 }
 
 function RoleRow({ label, addresses }: { label: string; addresses: string[] }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 py-2">
-      <dt className="text-sm text-slate-400">{label}</dt>
+    <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+      <dt className="text-[13px] text-slate-400">{label}</dt>
       <dd className="flex flex-wrap gap-2">
         {addresses.length === 0 ? (
-          <span className="text-sm text-slate-500">None</span>
+          <span className="text-[13px] text-slate-500">None</span>
         ) : (
           addresses.map((address) => (
             <span key={address} className="flex items-center gap-2">
-              <span className="font-mono text-xs" title={address}>
+              <span className="font-mono text-xs text-slate-200" title={address}>
                 {shortAddress(address)}
               </span>
-              <CopyButton value={address} label={`${label} address`} />
+              <CopyButton value={address} label={`${label} address`} iconOnly />
             </span>
           ))
         )}
@@ -117,81 +140,62 @@ function RoleRow({ label, addresses }: { label: string; addresses: string[] }) {
   );
 }
 
-export function EscrowStatusPanel({
-  escrow,
-  checkedAt,
-}: {
-  escrow: EscrowSummary;
-  /** When this status was read from the network (ms since epoch). */
-  checkedAt: number | null;
-}) {
+/** Amounts, milestone, roles and on-chain history. */
+export function EscrowStatusPanel({ escrow }: { escrow: EscrowSummary }) {
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2">
-        {escrow.released && <Badge tone="green">Released</Badge>}
-        {!escrow.released && escrow.allApproved && (
-          <Badge tone="blue">Approved</Badge>
-        )}
-        {escrow.isDisputed && !escrow.disputeResolved && (
-          <Badge tone="red">In dispute</Badge>
-        )}
-        {escrow.disputeResolved && <Badge tone="amber">Dispute resolved</Badge>}
-        {!escrow.released && !escrow.isDisputed && !escrow.allApproved && (
-          <Badge tone="slate">In progress</Badge>
-        )}
-        <Badge tone="slate">
-          {escrow.network || "testnet"} · {escrow.type || "single-release"}
-        </Badge>
-        <span className="ml-auto">
-          <UpdatedAt at={checkedAt} label="Status as of" />
-        </span>
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-2.5">
+        {(
+          [
+            ["Escrow amount", escrow.amount],
+            ["Held in escrow now", escrow.balance],
+          ] as const
+        ).map(([label, value]) => (
+          <div key={label} className={`${insetClass} p-4`}>
+            <p className="text-[12px] text-slate-500">{label}</p>
+            <p className="mt-1.5 flex items-baseline gap-1.5">
+              <span className="font-mono text-xl font-semibold tracking-tight text-white">{value}</span>
+              <span className="text-xs font-medium text-slate-400">{escrow.assetName}</span>
+            </p>
+          </div>
+        ))}
       </div>
 
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2">
+      <div className={`${insetClass} flex items-center justify-between gap-3 px-4 py-3`}>
         <span className="min-w-0">
-          <span className="block text-xs text-slate-400">Contract</span>
-          <span className="block truncate font-mono text-xs" title={escrow.contractId}>
+          <span className="block text-[12px] text-slate-500">
+            Contract · {escrow.network || "testnet"} · {escrow.type || "single-release"}
+          </span>
+          <span className="block truncate font-mono text-xs text-slate-200" title={escrow.contractId}>
             {escrow.contractId}
           </span>
         </span>
-        <CopyButton value={escrow.contractId} label="escrow contract ID" />
-      </div>
-
-      <Stepper escrow={escrow} />
-
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-          <p className="text-xs text-slate-400">Escrow amount</p>
-          <p className="tabular text-lg font-medium">
-            {escrow.amount} {escrow.assetName}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-          <p className="text-xs text-slate-400">Held in escrow now</p>
-          <p className="tabular text-lg font-medium">
-            {escrow.balance} {escrow.assetName}
-          </p>
-        </div>
+        <CopyButton value={escrow.contractId} label="escrow contract ID" iconOnly />
       </div>
 
       {escrow.milestones.map((milestone, index) => (
-        <div key={index} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm">
-          <p className="font-medium">
-            Milestone {index}: {milestone.description || "Untitled"}
-          </p>
-          <p className="mt-1 text-slate-400">
-            Status: {milestone.status} · Approvals: {milestone.approvalCount}/
-            {milestone.approvalTarget}
-          </p>
-          {milestone.evidence && (
-            <p className="mt-1 text-slate-400">Evidence: {milestone.evidence}</p>
-          )}
+        <div key={index} className={`${insetClass} p-4 text-[13px]`}>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="font-medium text-white">
+              Milestone {index}: {milestone.description || "Untitled"}
+            </p>
+            <Pill tone="muted" className="font-mono text-[11px]">
+              {milestone.approvalCount}/{milestone.approvalTarget} approvals
+            </Pill>
+          </div>
+          <p className="mt-1 text-slate-400">Status: {milestone.status}</p>
+          {milestone.evidence && <p className="mt-1 text-slate-400">Evidence: {milestone.evidence}</p>}
         </div>
       ))}
 
-      <details className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
-        <summary className="cursor-pointer rounded text-sm font-medium transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">Roles</summary>
-        <dl className="mt-2 divide-y divide-slate-800">
+      <details className={`${insetClass} group px-4 py-3`}>
+        <summary
+          className={`flex cursor-pointer list-none items-center justify-between rounded text-[13px] font-medium text-slate-200 transition hover:text-white ${focusRing}`}
+        >
+          Roles
+          <Icon name="arrowDown" className="h-3.5 w-3.5 text-slate-500 transition-transform duration-200 group-open:rotate-180" />
+        </summary>
+        <dl className="mt-2 divide-y divide-line">
           <RoleRow label="Receiver" addresses={[escrow.roles.receiver].filter(Boolean)} />
           <RoleRow label="Service provider" addresses={escrow.roles.serviceProviders} />
           <RoleRow label="Approver" addresses={escrow.roles.approvers} />
@@ -203,36 +207,29 @@ export function EscrowStatusPanel({
       </details>
 
       <div>
-        <h3 className="mb-2 text-sm font-semibold">Transaction history</h3>
+        <h3 className="mb-2 text-[13px] font-semibold text-slate-200">Transaction history</h3>
         {escrow.events.length === 0 ? (
-          <p className="text-sm text-slate-500">No on-chain events yet.</p>
+          <p className="text-[13px] text-slate-500">No on-chain events yet.</p>
         ) : (
-          <ol className="space-y-2">
+          <ol className="divide-y divide-line overflow-hidden rounded-xl ring-1 ring-inset ring-line">
             {escrow.events.map((event) => (
               <li
                 key={`${event.kind}-${event.txHash}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 bg-raised px-4 py-2.5 text-[13px]"
               >
-                <span>
-                  {event.label}
+                <span className="flex items-center gap-2">
+                  <Icon name="check" className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="text-slate-200">{event.label}</span>
                   {event.closedAt && (
-                    <span className="ml-2 text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                       {new Date(event.closedAt).toLocaleString()}
                     </span>
                   )}
                 </span>
                 {event.txHash && (
                   <span className="flex items-center gap-2">
-                    <a
-                      href={explorerTxUrl(event.txHash)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono text-xs text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
-                    >
-                      {event.txHash.slice(0, 8)}…
-                      <span className="sr-only"> (opens Stellar Expert)</span>
-                    </a>
-                    <CopyButton value={event.txHash} label={`${event.label} transaction hash`} />
+                    <TxLink hash={event.txHash} className="text-indigo-300" />
+                    <CopyButton value={event.txHash} label={`${event.label} transaction hash`} iconOnly />
                   </span>
                 )}
               </li>
@@ -245,10 +242,11 @@ export function EscrowStatusPanel({
         href={explorerContractUrl(escrow.contractId)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-sm text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
+        className={`inline-flex items-center gap-1 rounded text-[13px] text-indigo-300 underline underline-offset-2 transition hover:text-indigo-200 ${focusRing}`}
       >
         View contract on Stellar Expert
         <Icon name="external" className="h-3 w-3" />
+        <span className="sr-only"> (opens in a new tab)</span>
       </a>
     </div>
   );
