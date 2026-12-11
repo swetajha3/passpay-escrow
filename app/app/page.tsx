@@ -56,8 +56,18 @@ export default function Home() {
     <AppShell
       tabs={{ items: TABS, active: activeTab, onSelect: selectTab }}
       wallets={{ passkey: passkeyAddress, fystack: activeWallet?.address ?? "" }}
+      intro={
+        <div className="animate-rise-in">
+          <h1 className="text-shiny text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl">
+            Escrow-protected payments
+          </h1>
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-slate-400">
+            Sign in with a passkey, lock USDC in a Stellar escrow until the work is approved, then spend it at
+            local QR merchants.
+          </p>
+        </div>
+      }
     >
-      <h1 className="sr-only">PassPay: seedless, escrow-protected payments</h1>
       <p className="print-only mb-4 text-sm">
         PassPay record · Stellar Testnet and sandbox services, no real funds.
       </p>

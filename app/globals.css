@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 /*
- * Themes. PassPay is dark-first: clean neutral surfaces and one neon-lime
- * accent (Rise In's Lime #B4FF24). A light theme is chosen with the toggle
- * in the header (stored in localStorage, applied before paint by the script
- * in app/layout.tsx as <html data-theme="light|dark">).
+ * Themes. PassPay is dark-first: a cinematic video background under a dark
+ * overlay, liquid-glass panels, and blue/cyan used sparingly for actions and
+ * transaction states. A light theme is chosen with the toggle in the header
+ * (stored in localStorage, applied before paint by the script in
+ * app/layout.tsx as <html data-theme="light|dark">); it hides the video.
  *
  * Components are written with dark-theme utility classes (slate-900 cards,
- * neon-300 text...). The light theme re-maps those palette variables, so
+ * accent-300 text...). The light theme re-maps those palette variables, so
  * every component gets a matching light version without per-class edits.
  */
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
@@ -15,77 +16,79 @@
 @theme {
   /* Fixed text colours for use ON coloured fills; never re-mapped. */
   --color-on-accent: #fff; /* on emerald / rose fills */
-  --color-on-neon: #0a0a0a; /* on the neon brand fill */
-  --color-on-bright: #0a0a0a;
+  --color-on-brand: #fff; /* on the blue brand fill */
+  --color-on-bright: #0c0c0c;
 
-  /* Surfaces: canvas < surface (cards) < raised (insets, controls). */
-  --color-canvas: #0a0a0a;
-  --color-surface: #111111;
-  --color-raised: #191919;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.14);
+  /* Surfaces: canvas < surface (menus, dialogs) < raised (insets, controls).
+     Cards use .liquid-glass over the video instead of a flat fill. */
+  --color-canvas: #0c0c0c;
+  --color-surface: #101114;
+  --color-raised: rgb(255 255 255 / 0.04);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.16);
 
-  /* Primary action: neon lime. */
-  --color-brand: #b4ff24;
-  --color-brand-deep: #a3f00f;
+  /* Primary action: brand blue. */
+  --color-brand: #3d81e3;
+  --color-brand-deep: #2f6fd0;
 
-  /* Accent scale (text, rings, tints). */
-  --color-neon-100: #f1ffd6;
-  --color-neon-200: #e2ffa8;
-  --color-neon-300: #ccff66;
-  --color-neon-400: #b4ff24;
-  --color-neon-500: #9ee600;
-  --color-neon-600: #7cb800;
-  --color-neon-700: #5c8a00;
+  /* Accent scale (text, rings, tints): light cyan → cyan → blue. */
+  --color-accent-100: #e3fbfe;
+  --color-accent-200: #c6f8fe;
+  --color-accent-300: #a4f4fd;
+  --color-accent-400: #00d2ff;
+  --color-accent-500: #3d81e3;
+  --color-accent-600: #2f6fd0;
+  --color-accent-700: #1f4f9c;
 }
 
 :root {
   color-scheme: dark;
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #0c0c0c;
+  --foreground: #ffffff;
 
-  /* Neutral greys, no tint. */
-  --color-slate-100: #f5f5f5;
-  --color-slate-200: #ededed;
-  --color-slate-300: #d4d4d4;
-  --color-slate-400: #a3a3a3;
-  --color-slate-500: #808080;
-  --color-slate-600: #5c5c5c;
-  --color-slate-700: #3a3a3a;
-  --color-slate-800: #262626;
-  --color-slate-900: #111111;
-  --color-slate-950: #0a0a0a;
+  /* Greys follow the brief's white-alpha text scale
+     (secondary 60%, muted 40%) as solid values over the dark overlay. */
+  --color-slate-100: #ffffff;
+  --color-slate-200: #f2f2f2;
+  --color-slate-300: #d1d1d1;
+  --color-slate-400: #9d9d9d; /* ≈ white / 0.60 */
+  --color-slate-500: #7a7a7a; /* ≈ white / 0.45, muted but readable */
+  --color-slate-600: #555555;
+  --color-slate-700: #363636;
+  --color-slate-800: #222222;
+  --color-slate-900: #101114;
+  --color-slate-950: #0c0c0c;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --background: #fafafa;
-  --foreground: #111111;
+  --background: #f6f7f9;
+  --foreground: #0c0c0c;
 
-  --color-canvas: #fafafa;
+  --color-canvas: #f6f7f9;
   --color-surface: #ffffff;
-  --color-raised: #f4f4f4;
-  --color-line: #e8e8e8;
-  --color-line-strong: #d6d6d6;
+  --color-raised: rgb(12 12 12 / 0.035);
+  --color-line: rgb(12 12 12 / 0.1);
+  --color-line-strong: rgb(12 12 12 / 0.16);
 
   /* Neutrals: surfaces get lighter as the dark scale gets darker. */
-  --color-white: #0a0a0a;
-  --color-slate-100: #111111;
-  --color-slate-200: #1a1a1a;
-  --color-slate-300: #333333;
-  --color-slate-400: #555555;
-  --color-slate-500: #6b6b6b;
-  --color-slate-600: #a3a3a3;
-  --color-slate-700: #d4d4d4;
-  --color-slate-800: #e8e8e8;
+  --color-white: #0c0c0c;
+  --color-slate-100: #0c0c0c;
+  --color-slate-200: #16171a;
+  --color-slate-300: #33353a;
+  --color-slate-400: #55585f;
+  --color-slate-500: #6b6e76;
+  --color-slate-600: #a3a6ad;
+  --color-slate-700: #d4d6da;
+  --color-slate-800: #e6e7ea;
   --color-slate-900: #ffffff;
-  --color-slate-950: #fafafa;
+  --color-slate-950: #f6f7f9;
 
-  /* Neon text can't be read on white: accent text becomes a deep lime. */
-  --color-neon-100: oklch(36% 0.1 128);
-  --color-neon-200: oklch(40% 0.11 128);
-  --color-neon-300: oklch(45% 0.13 128);
-  --color-neon-400: oklch(50% 0.14 128);
+  /* Cyan text can't be read on white: accent text becomes a deep blue. */
+  --color-accent-100: #12336a;
+  --color-accent-200: #163f82;
+  --color-accent-300: #1d4fa3;
+  --color-accent-400: #2a63c4;
   --color-emerald-200: oklch(43.2% 0.095 166.913);
   --color-emerald-300: oklch(50.8% 0.118 165.612);
   --color-emerald-400: oklch(59.6% 0.145 163.225);
@@ -102,9 +105,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
-  --font-heading: var(--font-outfit);
+  --font-heading: var(--font-inter);
   --font-mono: var(--font-space-mono);
-  --font-display: var(--font-cormorant);
 }
 
 html {
@@ -127,18 +129,16 @@ body {
   transition: background-color 0.2s ease;
 }
 
-/* Headings use Outfit; the landing title opts out with font-display. */
-h1:not(.font-display),
-h2:not(.font-display),
-h3:not(.font-display),
-h4:not(.font-display) {
-  font-family: var(--font-outfit), var(--font-inter), ui-sans-serif, sans-serif;
-  /* Outfit is already tightly spaced; undo tracking-tight on headings. */
-  letter-spacing: 0;
+/* Headings: Inter, tight tracking, clear weight steps. */
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.02em;
 }
 
 ::selection {
-  background: rgb(180 255 36 / 0.3);
+  background: rgb(0 210 255 / 0.28);
 }
 
 :where(input, textarea) {
@@ -219,28 +219,196 @@ dialog.drawer[open] {
   }
 }
 
-/* Primary buttons: flat neon, no glow. */
+/* Primary buttons: brand blue with a fine top highlight. */
 .btn-primary {
   background-color: var(--color-brand);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--color-brand-deep);
+  filter: brightness(1.1);
 }
 
-/* Disabled: a quiet grey instead of a muddy, faded neon. */
 .btn-primary:disabled {
   background-color: var(--color-slate-700);
   color: var(--color-slate-300);
+  box-shadow: none;
 }
 
-/* Cards: a hairline border only in dark; a faint lift in light. */
+/* The single most important action on a page: white with dark text. */
+.btn-white {
+  background-color: #fff;
+  color: #0c0c0c;
+}
+
+.btn-white:hover {
+  filter: brightness(0.92);
+}
+
+[data-theme="light"] .btn-white {
+  background-color: #0c0c0c;
+  color: #fff;
+}
+
+/*
+ * Liquid glass: cards, panels and menus over the video. A barely-there
+ * fill, a blur of what is behind it, a fine inset highlight and a soft
+ * gradient hairline (the ::before ring) that brightens on hover.
+ */
+/* Needs a positioned element (relative, sticky, fixed) for its ring. */
+.liquid-glass {
+  background: rgb(255 255 255 / 0.025);
+  background-blend-mode: luminosity;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.08),
+    0 20px 40px -24px rgb(0 0 0 / 0.6);
+  transition: border-color 0.2s ease;
+}
+
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.2),
+    rgb(255 255 255 / 0) 35%,
+    rgb(255 255 255 / 0) 70%,
+    rgb(164 244 253 / 0.08)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.liquid-glass:hover::before {
+  opacity: 1;
+}
+
+[data-theme="light"] .liquid-glass {
+  background: rgb(255 255 255 / 0.85);
+  border-color: rgb(12 12 12 / 0.08);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 16px 32px -24px rgb(0 0 0 / 0.18);
+}
+
+[data-theme="light"] .liquid-glass::before {
+  display: none;
+}
+
+/* Kept for older markup: glass cards carry their own shadow. */
 .card-shadow {
   box-shadow: none;
 }
 
-[data-theme="light"] .card-shadow {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+/*
+ * Shiny heading: the cyan-to-blue sweep, moving every 6 seconds. The dark
+ * ends of the original gradient are lifted to a pale blue-white so the
+ * words never fade into the background.
+ */
+.text-shiny {
+  background-image: linear-gradient(
+    to right,
+    #dbe8ff 0%,
+    #9fc3ff 12.5%,
+    #a4f4fd 32.5%,
+    #00d2ff 50%,
+    #9fc3ff 67.5%,
+    #dbe8ff 87.5%,
+    #dbe8ff 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shiny 6s linear infinite;
+}
+
+[data-theme="light"] .text-shiny {
+  background-image: linear-gradient(
+    to right,
+    #0c0c0c 0%,
+    #0b2551 20%,
+    #3d81e3 45%,
+    #00a3c7 55%,
+    #0b2551 75%,
+    #0c0c0c 100%
+  );
+}
+
+@keyframes shiny {
+  from {
+    background-position: 200% center;
+  }
+  to {
+    background-position: 0% center;
+  }
+}
+
+/* Cinematic background: video, dark overlay and a fine grain. */
+.bg-video,
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bg-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bg-overlay {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(12 12 12 / 0.55), rgb(12 12 12 / 0.82) 70%),
+    rgb(12 12 12 / 0.35);
+}
+
+.bg-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+[data-theme="light"] .bg-video,
+[data-theme="light"] .bg-overlay {
+  display: none;
+}
+
+/* Entrances: the header drops in, cards rise in. */
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-rise-in {
+  animation: rise-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Landing tagline caret. */
@@ -300,6 +468,10 @@ dialog[open] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bg-video {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {
@@ -329,6 +501,8 @@ dialog[open] {
   footer,
   button,
   dialog,
+  .bg-video,
+  .bg-overlay,
   [data-print-hide] {
     display: none !important;
   }

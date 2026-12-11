@@ -9,33 +9,33 @@ const TAGLINE = "Pay with a fingerprint. Release only when the work is done.";
 
 export default function Landing() {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-slate-100">
-      <header className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+    <div className="flex min-h-screen flex-col text-slate-100">
+      <header className="animate-slide-down mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <LogoLink />
         <ThemeToggle />
       </header>
 
       <main id="main" className="flex flex-1 items-center px-4 py-16 sm:px-6">
         <div className="mx-auto w-full max-w-5xl text-center">
-          <h1 className="font-display text-[clamp(3.5rem,11vw,9rem)] font-medium leading-[0.95] tracking-[-0.02em] text-white">
-            PassPay <em className="font-normal text-neon-400">Escrow</em>
+          <h1 className="animate-rise-in text-[clamp(3rem,10vw,8rem)] font-black leading-[0.95] tracking-[-0.055em] text-white">
+            PassPay <span className="text-shiny">Escrow</span>
           </h1>
 
-          <div className="mt-10 flex flex-col items-center justify-center gap-6 sm:mt-12 lg:flex-row lg:gap-10">
+          <div className="animate-rise-in mt-10 flex flex-col items-center justify-center gap-6 [animation-delay:120ms] sm:mt-12 lg:flex-row lg:gap-10">
             <TypingTagline
               text={TAGLINE}
-              className="max-w-md font-display text-[clamp(1.5rem,2.4vw,1.875rem)] leading-snug text-slate-300 lg:max-w-none lg:whitespace-nowrap"
+              className="max-w-md text-[clamp(1.125rem,1.8vw,1.375rem)] font-medium leading-snug tracking-[-0.01em] text-slate-400 lg:max-w-none lg:whitespace-nowrap"
             />
             <Link
               href="/app#wallet"
-              className="group inline-flex min-h-14 shrink-0 items-center justify-center gap-3 rounded-full bg-brand px-9 text-base font-semibold text-on-neon transition-colors duration-150 hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-400 focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
+              className="btn-white group inline-flex min-h-14 shrink-0 items-center justify-center gap-3 rounded-full px-9 text-base font-semibold transition-all duration-150 hover:scale-[1.015] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
             >
               Get started
               <Icon name="arrowRight" className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
             </Link>
           </div>
 
-          <p className="mt-16 text-balance text-[12px] tracking-wide text-slate-500">
+          <p className="mt-16 text-balance text-[12px] font-medium tracking-wide text-slate-500">
             Stellar Testnet · Passkey sign‑in · USDC escrow · Local QR pay
           </p>
         </div>

@@ -79,11 +79,11 @@ function mmss(seconds: number) {
 }
 
 function countdownTone(seconds: number) {
-  return seconds <= 0 ? "rose" : seconds <= WARN_SECONDS ? "amber" : "neon";
+  return seconds <= 0 ? "rose" : seconds <= WARN_SECONDS ? "amber" : "accent";
 }
 
-const TIMER_TEXT = { rose: "text-rose-300", amber: "text-amber-300", neon: "text-white" } as const;
-const BAR_FILL = { rose: "bg-rose-400", amber: "bg-amber-400", neon: "bg-neon-400" } as const;
+const TIMER_TEXT = { rose: "text-rose-300", amber: "text-amber-300", accent: "text-white" } as const;
+const BAR_FILL = { rose: "bg-rose-400", amber: "bg-amber-400", accent: "bg-accent-400" } as const;
 
 /** MM:SS monospace timer. */
 function Countdown({ expiresAt, now }: { expiresAt: string; now: number }) {
@@ -566,7 +566,7 @@ export function QrPayTab({
                     ? "border-rose-400/30 bg-rose-500/[0.06]"
                     : secondsLeft(quote.expiresAt, now) <= WARN_SECONDS
                       ? "border-amber-400/30 bg-amber-500/[0.06]"
-                      : "border-neon-400/30 bg-neon-500/[0.07]"
+                      : "border-accent-400/30 bg-accent-500/[0.07]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -695,7 +695,7 @@ export function QrPayTab({
                   ) : tracker.stage === "failed" ? (
                     <Pill tone="rose" dot>Failed</Pill>
                   ) : (
-                    <Pill tone="neon" dot live={phase === "tracking"}>
+                    <Pill tone="accent" dot live={phase === "tracking"}>
                       {phase === "tracking" ? "Live" : "Pending"}
                     </Pill>
                   )}
@@ -719,7 +719,7 @@ export function QrPayTab({
                         state: "done",
                         detail: (
                           <span className="flex flex-wrap items-center gap-2">
-                            <TxLink hash={tracker.hash} className="text-neon-300" />
+                            <TxLink hash={tracker.hash} className="text-accent-300" />
                             <CopyButton value={tracker.hash} label="transaction hash" iconOnly />
                           </span>
                         ),
@@ -755,7 +755,7 @@ export function QrPayTab({
                               ? "bg-emerald-500 text-on-bright"
                               : step.state === "failed"
                                 ? "bg-rose-500 text-on-accent"
-                                : "bg-neon-500/20 text-neon-300 ring-1 ring-inset ring-neon-400/50"
+                                : "bg-accent-500/20 text-accent-300 ring-1 ring-inset ring-accent-400/50"
                           }`}
                         >
                           {step.state === "done" ? (
@@ -763,7 +763,7 @@ export function QrPayTab({
                           ) : step.state === "failed" ? (
                             <Icon name="x" className="h-3.5 w-3.5" />
                           ) : (
-                            <span className={`h-2 w-2 rounded-full bg-neon-400 ${pulsing ? "live-dot text-neon-400" : ""}`} />
+                            <span className={`h-2 w-2 rounded-full bg-accent-400 ${pulsing ? "live-dot text-accent-400" : ""}`} />
                           )}
                         </span>
                         <div className="min-w-0 flex-1 space-y-1 pt-0.5">

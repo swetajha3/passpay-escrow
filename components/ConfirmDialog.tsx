@@ -80,13 +80,13 @@ function ConfirmDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) onSettle(false);
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-0 text-slate-100 shadow-2xl shadow-black/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-line bg-surface/95 p-0 text-slate-100 shadow-2xl shadow-black/50 backdrop-blur-2xl"
     >
       <div className="space-y-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
           <span
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-              money ? "bg-amber-500/15 text-amber-300" : "bg-neon-500/15 text-neon-300"
+              money ? "bg-amber-500/15 text-amber-300" : "bg-accent-500/15 text-accent-300"
             }`}
           >
             <Icon name={money ? "alert" : "shield"} className="h-5 w-5" />
@@ -121,17 +121,17 @@ function ConfirmDialog({
             type="button"
             autoFocus
             onClick={() => onSettle(false)}
-            className="min-h-11 rounded-xl border border-line-strong bg-raised px-4 font-semibold text-slate-100 transition hover:bg-brand-deep/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-400"
+            className="min-h-11 rounded-xl border border-line-strong bg-raised px-4 font-semibold text-slate-100 transition hover:bg-brand-deep/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={() => onSettle(true)}
-            className={`min-h-11 rounded-xl px-4 font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-400 ${
+            className={`min-h-11 rounded-xl px-4 font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 ${
               money
                 ? "bg-amber-500 text-on-bright hover:bg-amber-400"
-                : "btn-primary text-on-neon"
+                : "btn-primary text-on-brand"
             }`}
           >
             {request.confirmLabel}

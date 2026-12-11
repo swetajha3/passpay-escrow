@@ -6,8 +6,8 @@ type Theme = "dark" | "light";
 
 const STORAGE_KEY = "passpay-theme";
 const THEME_COLORS: Record<Theme, string> = {
-  dark: "#0a0a0a",
-  light: "#fafafa",
+  dark: "#0c0c0c",
+  light: "#f6f7f9",
 };
 
 // The theme lives on <html data-theme>, set before paint by app/layout.tsx.
@@ -46,7 +46,7 @@ export function ThemeToggle() {
       onClick={() => applyTheme(next)}
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line text-slate-300 transition-all duration-150 hover:border-line-strong hover:bg-raised hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-400"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line text-slate-300 transition-all duration-150 hover:border-line-strong hover:bg-raised hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
     >
       <svg
         viewBox="0 0 24 24"

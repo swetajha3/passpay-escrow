@@ -57,7 +57,7 @@ function MenuDrawer() {
           if (event.target === event.currentTarget) setOpen(false);
           else if ((event.target as HTMLElement).closest("a")) setOpen(false);
         }}
-        className="drawer m-0 ml-auto h-dvh max-h-none w-80 max-w-[88vw] border-l border-line bg-surface p-0 text-slate-100"
+        className="drawer m-0 ml-auto h-dvh max-h-none w-80 max-w-[88vw] border-l border-line bg-surface/90 p-0 text-slate-100 backdrop-blur-2xl"
       >
         <div className="scroll-area flex h-full flex-col gap-8 px-5 py-5">
           <div className="flex items-center justify-between">
@@ -144,7 +144,7 @@ function IdentityPills({ wallets }: { wallets: Wallets }) {
         return (
           <li
             key={row.key}
-            className="flex min-h-11 items-center gap-2.5 rounded-xl border border-line bg-surface/70 py-1.5 pl-3 pr-1.5"
+            className="liquid-glass relative flex min-h-12 items-center gap-2.5 rounded-2xl py-1.5 pl-3 pr-1.5"
           >
             <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-raised text-slate-400">
               <Icon name={row.icon} className="h-3.5 w-3.5" />
@@ -193,12 +193,12 @@ function StepSwitcher({ tabs }: { tabs: ShellTabs }) {
       role="tablist"
       aria-label="PassPay steps"
       onKeyDown={onKeyDown}
-      className="relative grid grid-cols-3 rounded-2xl border border-line bg-surface/80 p-1 backdrop-blur-xl"
+      className="liquid-glass relative grid grid-cols-3 rounded-2xl p-1"
     >
       {/* Sliding active background. */}
       <span
         aria-hidden="true"
-        className="absolute inset-y-1 left-1 rounded-xl border border-line-strong bg-raised transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        className="absolute inset-y-1 left-1 rounded-xl border border-white/15 bg-white/[0.07] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] transition-transform light:border-black/10 light:bg-black/[0.05] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
         style={{
           width: `calc((100% - 0.5rem) / ${tabs.items.length})`,
           transform: `translateX(${index * 100}%)`,
@@ -226,7 +226,7 @@ function StepSwitcher({ tabs }: { tabs: ShellTabs }) {
             <span
               aria-hidden="true"
               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] transition-colors duration-150 ${
-                on ? "bg-brand text-on-neon" : "bg-raised text-slate-500 ring-1 ring-inset ring-line"
+                on ? "bg-brand text-on-brand" : "bg-raised text-slate-500 ring-1 ring-inset ring-line"
               }`}
             >
               {i + 1}
@@ -248,10 +248,13 @@ function StepSwitcher({ tabs }: { tabs: ShellTabs }) {
  */
 export function AppShell({
   children,
+  intro,
   tabs,
   wallets,
 }: {
   children: ReactNode;
+  /** Page heading shown above the wallets and the step switcher. */
+  intro?: ReactNode;
   tabs?: ShellTabs;
   wallets?: Wallets;
 }) {
@@ -265,18 +268,37 @@ export function AppShell({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-slate-100">
+    <div className="relative flex min-h-screen flex-col text-slate-100">
+      {/* Fine vertical guides at the edges of the content column (desktop). */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-y-0 left-1/2 -z-[1] hidden w-full max-w-6xl -translate-x-1/2 border-x border-white/[0.05] lg:block light:border-black/[0.05]"
+      />
       <a
         href="#main"
         onClick={skipToContent}
-        className="sr-only z-50 rounded-xl bg-brand px-4 py-3 text-sm font-medium text-on-neon focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-50 rounded-xl bg-brand px-4 py-3 text-sm font-medium text-on-brand focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-line bg-canvas/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+      <header className="animate-slide-down sticky top-0 z-30 border-b border-line bg-[#0c0c0c]/55 backdrop-blur-xl light:bg-white/75">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <LogoLink onHome={!!tabs} />
+          <nav aria-label="Pages" className="hidden lg:block">
+            <ul className="flex items-center gap-1">
+              {PAGE_LINKS.map((link) => (
+                <li key={link.href}>
+                  <SmartLink
+                    href={link.href}
+                    className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium text-slate-400 transition-colors duration-150 hover:bg-white/[0.06] hover:text-white light:hover:bg-black/[0.04] ${focusRing}`}
+                  >
+                    {link.label}
+                  </SmartLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2.5 py-1 text-[11px] font-medium text-emerald-300">
               <span aria-hidden="true" className="live-dot h-1.5 w-1.5 rounded-full bg-emerald-400 text-emerald-400" />
@@ -293,8 +315,9 @@ export function AppShell({
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 outline-none sm:px-6 lg:px-10 lg:py-10"
+        className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 outline-none sm:px-6 lg:py-12"
       >
+        {intro}
         {wallets && (
           <div className="lg:max-w-2xl">
             <IdentityPills wallets={wallets} />

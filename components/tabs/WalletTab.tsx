@@ -255,7 +255,7 @@ export function WalletTab({
               {passkeyAddress}
             </p>
             <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-              <Pill tone="neon" dot>
+              <Pill tone="accent" dot>
                 Signer · Passkey (WebAuthn)
               </Pill>
               <Pill tone="muted">Fees sponsored</Pill>
@@ -272,11 +272,11 @@ export function WalletTab({
         /* Hero biometric sign-in */
         <section
           aria-labelledby="passkey-heading"
-          className="card-shadow relative overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-7"
+          className="liquid-glass animate-rise-in relative rounded-3xl p-6 sm:p-7"
         >
           <div className="relative space-y-6">
             <div className="flex flex-col items-start">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-neon-500/12 text-neon-300 ring-1 ring-inset ring-neon-400/25">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-500/12 text-accent-300 ring-1 ring-inset ring-accent-400/25">
                 <Icon name="fingerprint" className="h-7 w-7" />
               </span>
               <h2 id="passkey-heading" className="mt-4 text-xl font-semibold tracking-tight text-balance text-white">
@@ -406,9 +406,9 @@ export function WalletTab({
               return (
                 <label
                   key={wallet.id}
-                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-neon-400 ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all duration-150 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-400 ${
                     selected
-                      ? "border-neon-400/50 bg-neon-500/[0.08]"
+                      ? "border-accent-400/50 bg-accent-500/[0.08]"
                       : "border-line bg-raised hover:border-line-strong"
                   }`}
                 >
@@ -418,7 +418,7 @@ export function WalletTab({
                     value={wallet.id}
                     checked={selected}
                     onChange={() => selectWallet(wallet.id)}
-                    className="h-4 w-4 accent-neon-500"
+                    className="h-4 w-4 accent-accent-500"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-white">{wallet.name}</span>
@@ -461,7 +461,7 @@ export function WalletTab({
           </Button>
           <a
             href="/fystack-connect"
-            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-medium text-slate-100 transition-all duration-150 hover:border-neon-400/50 hover:bg-brand-deep/10 active:scale-[0.98] ${focusRing}`}
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong px-4 text-sm font-medium text-slate-100 transition-all duration-150 hover:border-accent-400/50 hover:bg-brand-deep/10 active:scale-[0.98] ${focusRing}`}
           >
             Log in to Fystack
           </a>

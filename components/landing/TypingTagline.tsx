@@ -71,7 +71,7 @@ export function TypingTagline({ text, className = "" }: { text: string; classNam
       </span>
       <span aria-hidden="true" className="col-start-1 row-start-1 text-center lg:text-left">
         {visible}
-        <span className="type-caret ml-0.5 inline-block h-[0.95em] w-[2px] translate-y-[0.12em] bg-brand" />
+        <span className="type-caret ml-0.5 inline-block h-[0.95em] w-[2px] translate-y-[0.12em] bg-accent-400" />
       </span>
     </p>
   );
