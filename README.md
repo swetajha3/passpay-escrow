@@ -121,13 +121,14 @@ The expected contract calls were confirmed against real testnet transactions:
 ### Prerequisites
 
 - **Node.js** 20+ and npm
-- **Docker** + Compose, for the self-hosted Fystack MPC backend ([fystack/stellar-wallet](https://github.com/fystack/stellar-wallet))
+- **Docker** + Compose, for the self-hosted Fystack MPC backend: use the fork [swetajha3/stellar-wallet](https://github.com/swetajha3/stellar-wallet), a fork of [fystack/stellar-wallet](https://github.com/fystack/stellar-wallet) that adds the Soroban escrow signing endpoints PassPay needs
 - Accounts or API keys for: a Passkey Kit relayer, Trustless Work (testnet), and the Gaian sandbox
 - Two Fystack Stellar testnet wallets: one for the sender, one for the service provider/receiver. The sender needs testnet USDC.
 
 ### 1. Start the Fystack MPC backend
 
 ```bash
+git clone https://github.com/swetajha3/stellar-wallet.git
 cd stellar-wallet
 ./start.sh          # NATS + Consul + 3 MPC nodes + backend + UI on :8080
 ```
