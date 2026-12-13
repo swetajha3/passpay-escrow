@@ -43,3 +43,5 @@ next-env.d.ts
 
 # Claude Code personal settings (local design-check hooks)
 .claude/
+.impeccable/
+AGENTS.md
